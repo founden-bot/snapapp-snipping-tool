@@ -4,10 +4,13 @@
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { said, saves, scratch, home, wait, now, say, is, handRun, hand, find, start, quit, page, file } from './pc.mjs';
+import { env, said, saves, scratch, home, wait, now, say, is, handRun, hand, find, start, quit, page, file } from './pc.mjs';
 
+env.SNAPAPP_SNIP_FRAMES = path.resolve(said);
 const press = async (name, type) => { const at = await find('', name, type, 12000); if (at) { await hand('click', at.x, at.y); await wait(500); } return Boolean(at); };
 const clip = async (to) => { for (let i = 0; i < 20; i++) { const has = (await hand('clip', ...(to ? [path.join(said, to)] : []))).split('\t'); if (has[0] === 'text' || has[0] === 'picture') return has; await wait(400); } return ['nothing']; };
+// The test page in its place, scrolled to its top by the wheel itself.
+const top = async () => { await hand('place', 'Long page', 40, 20, 900, 700); await wait(500); await hand('move', 420, 400); for (let i = 0; i < 12; i++) { await hand('wheel', 8); await wait(60); } await wait(1200); };
 const snipNow = async () => { await hand('keys', '%+s'); await wait(900); };
 // Reads the strip at the left of the test page in a picture of it: which rows there are, and how tall each one is.
 const STRIP = `const rows = async (address) => {
@@ -86,7 +89,7 @@ try {
   let got = await last(); is(whole(got, 0, 59), `the whole page in one picture: ${tell(got)}`);
 
   // ---------- a part of it, the person's own wheel ----------
-  await hand('place', 'Long page', 40, 20, 900, 700); await hand('click', 420, 400); await hand('keys', '^{HOME}'); await wait(1200);
+  await top();
   await snipNow(); await hand('drag', 60, 210, 900, 690); await wait(500);
   await press('^Scroll$', 'Button'); await wait(700); await hand('move', 300, 400);
   for (let i = 0; i < 26; i++) { await hand('wheel', -1); await wait(110); if (i === 14) await hand('shot', path.join(said, 'screen-7-by-hand.png')); }
@@ -116,16 +119,18 @@ try {
     if (made) {
       copyFileSync(path.join(snips, made), path.join(said, `made-${title.replace(' ', '-')}.png`));
       if (!process.env.NO_READER) { // read back by the app itself: the first line, the last one, and how many of them are there
-        await app.run(`document.getElementById('toast-text').textContent = ''; document.getElementById('text').click()`); await app.until(`document.getElementById('toast-text').textContent !== ''`, 60000); await wait(300); has = await clip(); const text = has.join(' '), all = new Set(text.match(new RegExp(`${first.split(' ')[0]} ?\\d{4}`, 'g')) ?? []);
+        await app.until(`document.body.dataset.view === 'edit' && !document.getElementById('text').disabled && document.getElementById('toast-text').textContent.includes('left for free')`, 15000);
+        const from = Date.now(); await app.run(`document.getElementById('toast-text').textContent = ''; document.getElementById('text').click()`); await app.until(`document.getElementById('toast-text').textContent !== ''`, 45000); await wait(300); has = await clip();
+        say(`        ${await app.run(`return document.getElementById('toast-text').textContent`)} after ${((Date.now() - from) / 1000).toFixed(1)} s: ${has.join(' ').slice(0, 200)}`); const text = has.join(' '), all = new Set(text.match(new RegExp(`${first.split(' ')[0]} ?\\d{4}`, 'g')) ?? []);
         is(has[0] === 'text' && text.includes(first) && text.includes(last), `${title}: from ${first} to ${last}, ${all.size} different ones read`);
       }
     }
-    await app.run(`document.getElementById('home').click()`); await hand('place', title, 60, 40, 880, 640); await hand('click', 500, 400); await hand('keys', '%{F4}'); await wait(900);
+    await app.run(`document.getElementById('home').click()`); await hand('close', title); await wait(1200);
   }
 
   // ---------- after the free ones: the first screens, and Pro ----------
   await app.run(`localStorage.setItem('snapapp-snip', JSON.stringify({ long: 3 }))`);
-  await hand('place', 'Long page', 40, 20, 900, 700); await hand('click', 420, 400); await hand('keys', '^{HOME}'); await wait(1200);
+  await top();
   await snipNow(); await hand('click', 420, 400); await wait(500); await press('^Scroll$', 'Button');
   is(await app.until(`!document.getElementById('offer').hidden && window.editor?.image`, 90000), 'the fourth longer picture shows its first screens and says so');
   await wait(900); await app.shot('page-5-offer');

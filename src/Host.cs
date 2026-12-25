@@ -128,9 +128,9 @@ namespace SnapAppWindows
             string whole = Fresh(".png"), first = Fresh("-first.png"); int free = FreeScreens;
             scroller = new Scroller(home, part, whole, first, free, rows =>
             {
-                scroller = null;
+                bool cut = scroller.Cut; scroller = null;
                 if (rows <= part.Height + 8) { Note(near, Words.Get(rows == 0 ? "fileFailed" : "nothingMoved"), 6000); return; }
-                Open(new Snip { Whole = whole, First = File.Exists(first) ? first : null, Width = part.Width, Rows = rows, Screen = part.Height, Name = Name() });
+                Open(new Snip { Whole = whole, First = File.Exists(first) ? first : null, Width = part.Width, Rows = rows, Screen = part.Height, Name = Name(), Cut = cut });
             });
             scroller.Start();
         }

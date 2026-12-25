@@ -73,7 +73,8 @@ async function open(next) {
   await showPro();
   const long = Boolean(snip.first) && !pro;
   await edit(long && !left() ? snip.first : snip.whole);
-  if (long && left()) toast(t('freeLeft', left()));
+  if (snip.cut) toast(t('cutShort'), 12_000); // which matters more than how many are left
+  else if (long && left()) toast(t('freeLeft', left()));
 }
 
 let drawn = null;
@@ -152,11 +153,11 @@ function home({ shortcut, shortcuts, taken, start, startShown, busy }) {
 }
 
 let toastTimer;
-function toast(text) {
+function toast(text, stays = 3500) {
   clearTimeout(toastTimer);
   $('toast-text').textContent = text;
   $('toast').hidden = false;
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3500);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, stays);
 }
 
 host.addEventListener('message', ({ data }) => {

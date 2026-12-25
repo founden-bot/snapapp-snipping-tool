@@ -29,15 +29,19 @@ namespace SnapAppWindows
         /// <summary>Has what is there now read aloud: a bar came up, or its words changed.</summary>
         public void Changed()
         {
+            if (on.IsDisposed) return;
             if (AutomationInteropProvider.ClientsAreListening) AutomationInteropProvider.RaiseStructureChangedEvent(this, new StructureChangedEventArgs(StructureChangeType.ChildrenInvalidated, new[] { on.Handle.ToInt32() }));
         }
 
         private List<Element> All() => parts().Select((part, n) => new Element(this, part, n)).ToList();
-        private static System.Windows.Rect On(Control on, Rectangle at) { var r = on.RectangleToScreen(at); return new System.Windows.Rect(r.X, r.Y, r.Width, r.Height); }
+        private static System.Windows.Rect On(Control on, Rectangle at) { if (on.IsDisposed) return System.Windows.Rect.Empty; var r = on.RectangleToScreen(at); return new System.Windows.Rect(r.X, r.Y, r.Width, r.Height); }
+
+        /// <summary>A bar that has just closed is gone, in the words a screen reader understands.</summary>
+        private IntPtr Handle => on.IsDisposed ? throw new ElementNotAvailableException() : on.Handle;
 
         // Windows calls on the window's own thread.
         public ProviderOptions ProviderOptions => ProviderOptions.ServerSideProvider | ProviderOptions.UseComThreading;
-        public IRawElementProviderSimple HostRawElementProvider => AutomationInteropProvider.HostProviderFromHandle(on.Handle);
+        public IRawElementProviderSimple HostRawElementProvider => AutomationInteropProvider.HostProviderFromHandle(Handle);
         public object GetPatternProvider(int pattern) => null;
         public object GetPropertyValue(int property) => property == AutomationElementIdentifiers.NameProperty.Id ? name() : property == AutomationElementIdentifiers.ControlTypeProperty.Id ? ControlType.ToolBar.Id : (object)null;
         public System.Windows.Rect BoundingRectangle => On(on, on.ClientRectangle);
@@ -47,7 +51,7 @@ namespace SnapAppWindows
         public void SetFocus() { }
         public IRawElementProviderFragment GetFocus() => null;
         public IRawElementProviderFragment Navigate(NavigateDirection to) => to == NavigateDirection.FirstChild ? All().FirstOrDefault() : to == NavigateDirection.LastChild ? All().LastOrDefault() : null;
-        public IRawElementProviderFragment ElementProviderFromPoint(double x, double y) { var p = on.PointToClient(new Point((int)x, (int)y)); return All().FirstOrDefault(e => e.Part.At.Contains(p)) ?? (IRawElementProviderFragment)this; }
+        public IRawElementProviderFragment ElementProviderFromPoint(double x, double y) { if (on.IsDisposed) return null; var p = on.PointToClient(new Point((int)x, (int)y)); return All().FirstOrDefault(e => e.Part.At.Contains(p)) ?? (IRawElementProviderFragment)this; }
 
         private sealed class Element : IRawElementProviderFragment, IInvokeProvider
         {
@@ -73,7 +77,7 @@ namespace SnapAppWindows
                 int at = to == NavigateDirection.NextSibling ? n + 1 : to == NavigateDirection.PreviousSibling ? n - 1 : -1;
                 return at < 0 ? null : root.All().ElementAtOrDefault(at);
             }
-            public void Invoke() => root.on.BeginInvoke(Part.Press);
+            public void Invoke() { if (root.on.IsDisposed) throw new ElementNotAvailableException(); root.on.BeginInvoke(Part.Press); }
         }
     }
 }

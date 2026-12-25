@@ -12,7 +12,7 @@ namespace SnapAppWindows
     /// <summary>A snip on disk, for the editor to open.</summary>
     internal sealed class Snip
     {
-        public string Whole, First; public int Width, Rows, Screen;
+        public string Whole, First; public int Width, Rows, Screen; public bool Cut;
         /// <summary>How the person's files are called: "Snip 2026-12-25 101500".</summary>
         public string Name;
     }
@@ -47,7 +47,7 @@ namespace SnapAppWindows
         private void Show(Snip now)
         {
             if (now == null) { Home(); return; }
-            Tell(new { t = "snip", whole = Address(now.Whole), first = Address(now.First), name = now.Name, width = now.Width, rows = now.Rows, screen = now.Screen });
+            Tell(new { t = "snip", whole = Address(now.Whole), first = Address(now.First), name = now.Name, width = now.Width, rows = now.Rows, screen = now.Screen, cut = now.Cut });
         }
         private static string Address(string file) => file == null ? null : Store + "/" + Path.GetFileName(file);
         public void Home() { if (ready) Tell(new { t = "home", shortcut = Settings.Chosen.Id, shortcuts = Settings.Shortcuts.Select(s => s.Id).ToArray(), taken = host.Taken, start = Settings.StartsWithWindows, startShown = !Updater.IsStore, busy = snip != null }); }

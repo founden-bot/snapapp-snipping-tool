@@ -35,6 +35,7 @@
   "stays": "SnapApp stays next to the clock, ready for your next snip.",
   "privacyLine": "Nothing is uploaded: your pictures stay on this PC.",
   "freeLine": "Scrolling pictures of up to $1 screens are free.",
+  "cutShort": "This picture stops before the end. Snip it again and turn the wheel yourself, a little slower.",
   "freeLeft": "Longer pictures left for free: $1",
   "longLine": "This picture is $1 screens tall. You see the first $2, which are free.",
   "proBody": "Scrolling pictures of up to $1 screens are free, and so are your first $2 longer ones. SnapApp Pro has no limit, and covers SnapApp Steps Recorder and the Mac app from snapapp.im too."
@@ -74,6 +75,7 @@
   "stays": "SnapApp bleibt neben der Uhr, bereit für den nächsten Ausschnitt.",
   "privacyLine": "Nichts wird hochgeladen: Deine Bilder bleiben auf diesem PC.",
   "freeLine": "Scrollbilder bis $1 Bildschirme sind kostenlos.",
+  "cutShort": "Dieses Bild hört vor dem Ende auf. Nehmen Sie es noch einmal auf und drehen Sie das Mausrad selbst, etwas langsamer.",
   "freeLeft": "Längere Bilder, die noch kostenlos sind: $1",
   "longLine": "Dieses Bild ist $1 Bildschirme hoch. Du siehst die ersten $2, sie sind kostenlos.",
   "proBody": "Scrollbilder bis $1 Bildschirme sind kostenlos, deine ersten $2 längeren auch. SnapApp Pro hat keine Grenze und gilt auch für SnapApp Steps Recorder und die Mac-App von snapapp.im."
@@ -113,6 +115,7 @@
   "stays": "SnapApp reste à côté de l’horloge, prêt pour la prochaine capture.",
   "privacyLine": "Rien n’est envoyé : vos images restent sur ce PC.",
   "freeLine": "Les captures défilantes jusqu’à $1 écrans sont gratuites.",
+  "cutShort": "Cette image s’arrête avant la fin. Recommencez la capture en tournant la molette vous-même, un peu plus lentement.",
   "freeLeft": "Images plus longues encore gratuites : $1",
   "longLine": "Cette image fait $1 écrans de haut. Vous voyez les $2 premiers, qui sont gratuits.",
   "proBody": "Les captures défilantes jusqu’à $1 écrans sont gratuites, et vos $2 premières plus longues aussi. SnapApp Pro n’a pas de limite et couvre aussi SnapApp Steps Recorder et l’app Mac de snapapp.im."
@@ -152,6 +155,7 @@
   "stays": "SnapApp se queda junto al reloj, listo para el próximo recorte.",
   "privacyLine": "No se sube nada: tus imágenes se quedan en este PC.",
   "freeLine": "Las capturas largas de hasta $1 pantallas son gratis.",
+  "cutShort": "Esta imagen termina antes del final. Vuelve a capturarla y gira la rueda tú, un poco más despacio.",
   "freeLeft": "Imágenes más largas que aún son gratis: $1",
   "longLine": "Esta imagen tiene $1 pantallas de alto. Ves las primeras $2, que son gratis.",
   "proBody": "Las capturas largas de hasta $1 pantallas son gratis, y tus $2 primeras más largas también. SnapApp Pro no tiene límite e incluye también SnapApp Steps Recorder y la app para Mac de snapapp.im."
@@ -191,6 +195,7 @@
   "stays": "SnapApp resta accanto all’orologio, pronto per la prossima cattura.",
   "privacyLine": "Non viene caricato nulla: le tue immagini restano su questo PC.",
   "freeLine": "Le catture lunghe fino a $1 schermate sono gratuite.",
+  "cutShort": "Questa immagine si ferma prima della fine. Rifai la cattura girando tu la rotellina, un po’ più lentamente.",
   "freeLeft": "Immagini più lunghe ancora gratuite: $1",
   "longLine": "Questa immagine è alta $1 schermate. Vedi le prime $2, che sono gratuite.",
   "proBody": "Le catture lunghe fino a $1 schermate sono gratuite, e anche le tue prime $2 più lunghe. SnapApp Pro non ha limiti e vale anche per SnapApp Steps Recorder e per l’app Mac di snapapp.im."
@@ -230,6 +235,7 @@
   "stays": "SnapApp blijft naast de klok staan, klaar voor je volgende knipsel.",
   "privacyLine": "Er wordt niets geüpload: je afbeeldingen blijven op deze pc.",
   "freeLine": "Scrollende afbeeldingen tot $1 schermen zijn gratis.",
+  "cutShort": "Deze afbeelding stopt vóór het einde. Maak de opname opnieuw en draai zelf aan het muiswiel, iets langzamer.",
   "freeLeft": "Langere afbeeldingen die nog gratis zijn: $1",
   "longLine": "Deze afbeelding is $1 schermen hoog. Je ziet de eerste $2, die zijn gratis.",
   "proBody": "Scrollende afbeeldingen tot $1 schermen zijn gratis, en je eerste $2 langere ook. SnapApp Pro heeft geen limiet en geldt ook voor SnapApp Steps Recorder en de Mac-app van snapapp.im."
@@ -269,6 +275,7 @@
   "stays": "O SnapApp fica ao lado do relógio, pronto para a próxima captura.",
   "privacyLine": "Nada é enviado: suas imagens ficam neste PC.",
   "freeLine": "Capturas com rolagem de até $1 telas são grátis.",
+  "cutShort": "Esta imagem para antes do fim. Capture de novo e gire você mesmo a roda do mouse, um pouco mais devagar.",
   "freeLeft": "Imagens mais longas ainda grátis: $1",
   "longLine": "Esta imagem tem $1 telas de altura. Você vê as primeiras $2, que são grátis.",
   "proBody": "Capturas com rolagem de até $1 telas são grátis, e suas $2 primeiras mais longas também. O SnapApp Pro não tem limite e vale também para o SnapApp Steps Recorder e o app para Mac do snapapp.im."
@@ -308,6 +315,7 @@
   "stays": "O SnapApp fica ao lado do relógio, pronto para o próximo recorte.",
   "privacyLine": "Nada é enviado: as suas imagens ficam neste PC.",
   "freeLine": "As capturas longas até $1 ecrãs são gratuitas.",
+  "cutShort": "Esta imagem para antes do fim. Capture de novo e rode você a roda do rato, um pouco mais devagar.",
   "freeLeft": "Imagens mais longas ainda gratuitas: $1",
   "longLine": "Esta imagem tem $1 ecrãs de altura. Vê os primeiros $2, que são gratuitos.",
   "proBody": "As capturas longas até $1 ecrãs são gratuitas, e as suas primeiras $2 mais longas também. O SnapApp Pro não tem limite e inclui também o SnapApp Steps Recorder e a app para Mac de snapapp.im."
@@ -347,6 +355,7 @@
   "stays": "SnapApp czeka obok zegara na następny wycinek.",
   "privacyLine": "Nic nie jest wysyłane: Twoje obrazy zostają na tym komputerze.",
   "freeLine": "Przewijane obrazy do $1 ekranów są bezpłatne.",
+  "cutShort": "Ten obraz kończy się przed końcem. Zrób zrzut jeszcze raz i kręć kółkiem myszy samodzielnie, trochę wolniej.",
   "freeLeft": "Dłuższe obrazy, które są jeszcze bezpłatne: $1",
   "longLine": "Ten obraz ma wysokość $1 ekranów. Widzisz pierwsze $2, są bezpłatne.",
   "proBody": "Przewijane obrazy do $1 ekranów są bezpłatne, podobnie jak pierwsze $2 dłuższe. SnapApp Pro nie ma limitu i obejmuje też SnapApp Steps Recorder oraz aplikację na Maca z snapapp.im."
@@ -386,6 +395,7 @@
   "stays": "SnapApp zůstává vedle hodin, připravený na další výstřižek.",
   "privacyLine": "Nic se nenahrává: obrázky zůstávají v tomto počítači.",
   "freeLine": "Dlouhé snímky do $1 obrazovek jsou zdarma.",
+  "cutShort": "Tento obrázek končí dřív než stránka. Sejměte ji znovu a otáčejte kolečkem myši sami, o něco pomaleji.",
   "freeLeft": "Delší obrázky, které jsou ještě zdarma: $1",
   "longLine": "Tento obrázek má výšku $1 obrazovek. Vidíte první $2, ty jsou zdarma.",
   "proBody": "Dlouhé snímky do $1 obrazovek jsou zdarma, stejně jako vaše první $2 delší. SnapApp Pro nemá omezení a platí i pro SnapApp Steps Recorder a aplikaci pro Mac ze snapapp.im."
@@ -425,6 +435,7 @@
   "stays": "A SnapApp az óra mellett várja a következő kivágást.",
   "privacyLine": "Semmi sem kerül feltöltésre: a képek ezen a számítógépen maradnak.",
   "freeLine": "A legfeljebb $1 képernyős görgetett képek ingyenesek.",
+  "cutShort": "Ez a kép a vége előtt megáll. Készítse el újra, és görgesse saját maga az egérgörgőt, kicsit lassabban.",
   "freeLeft": "Még ingyenes hosszabb képek: $1",
   "longLine": "Ez a kép $1 képernyő magas. Az első $2 látható, ezek ingyenesek.",
   "proBody": "A legfeljebb $1 képernyős görgetett képek ingyenesek, és az első $2 hosszabb is az. A SnapApp Pro korlátlan, és a SnapApp Steps Recorderre meg a snapapp.im Mac-alkalmazására is érvényes."
@@ -464,6 +475,7 @@
   "stays": "SnapApp saatin yanında durur, sonraki kırpmaya hazırdır.",
   "privacyLine": "Hiçbir şey yüklenmez: resimleriniz bu bilgisayarda kalır.",
   "freeLine": "$1 ekrana kadar kaydırmalı resimler ücretsizdir.",
+  "cutShort": "Bu görüntü sona varmadan bitiyor. Yeniden yakalayın ve fare tekerleğini kendiniz, biraz daha yavaş çevirin.",
   "freeLeft": "Kalan ücretsiz uzun resim: $1",
   "longLine": "Bu resim $1 ekran yüksekliğinde. Ücretsiz olan ilk $2 ekranı görüyorsunuz.",
   "proBody": "$1 ekrana kadar kaydırmalı resimler ücretsizdir, daha uzun ilk $2 resminiz de öyle. SnapApp Pro sınırsızdır; SnapApp Steps Recorder ve snapapp.im’deki Mac uygulaması için de geçerlidir."
@@ -503,6 +515,7 @@
   "stays": "SnapApp finns kvar bredvid klockan, redo för nästa urklipp.",
   "privacyLine": "Inget laddas upp: dina bilder stannar på den här datorn.",
   "freeLine": "Rullande bilder på upp till $1 skärmar är gratis.",
+  "cutShort": "Bilden slutar före slutet. Ta den igen och rulla mushjulet själv, lite långsammare.",
   "freeLeft": "Längre bilder som fortfarande är gratis: $1",
   "longLine": "Den här bilden är $1 skärmar hög. Du ser de första $2, som är gratis.",
   "proBody": "Rullande bilder på upp till $1 skärmar är gratis, och dina $2 första längre också. SnapApp Pro har ingen gräns och gäller även SnapApp Steps Recorder och Mac-appen från snapapp.im."
@@ -542,6 +555,7 @@
   "stays": "SnapApp bliver ved siden af uret, klar til dit næste klip.",
   "privacyLine": "Intet uploades: dine billeder bliver på denne pc.",
   "freeLine": "Rullende billeder på op til $1 skærme er gratis.",
+  "cutShort": "Billedet stopper før slutningen. Tag det igen, og rul selv på musehjulet, lidt langsommere.",
   "freeLeft": "Længere billeder, der stadig er gratis: $1",
   "longLine": "Dette billede er $1 skærme højt. Du ser de første $2, som er gratis.",
   "proBody": "Rullende billeder på op til $1 skærme er gratis, og det er dine første $2 længere også. SnapApp Pro har ingen grænse og gælder også SnapApp Steps Recorder og Mac-appen fra snapapp.im."
@@ -581,6 +595,7 @@
   "stays": "SnapApp blir værende ved siden av klokken, klar for neste utklipp.",
   "privacyLine": "Ingenting lastes opp: bildene dine blir på denne PC-en.",
   "freeLine": "Rullende bilder på opptil $1 skjermer er gratis.",
+  "cutShort": "Bildet stopper før slutten. Ta det på nytt, og rull musehjulet selv, litt saktere.",
   "freeLeft": "Lengre bilder som fortsatt er gratis: $1",
   "longLine": "Dette bildet er $1 skjermer høyt. Du ser de første $2, som er gratis.",
   "proBody": "Rullende bilder på opptil $1 skjermer er gratis, og det er de første $2 lengre også. SnapApp Pro har ingen grense og gjelder også SnapApp Steps Recorder og Mac-appen fra snapapp.im."
@@ -620,6 +635,7 @@
   "stays": "SnapApp pysyy kellon vieressä valmiina seuraavaan leikkeeseen.",
   "privacyLine": "Mitään ei lähetetä: kuvasi pysyvät tällä tietokoneella.",
   "freeLine": "Enintään $1 näytön vierityskuvat ovat ilmaisia.",
+  "cutShort": "Kuva päättyy ennen loppua. Kaappaa uudelleen ja vieritä hiiren rullaa itse, hieman hitaammin.",
   "freeLeft": "Pidempiä ilmaisia kuvia jäljellä: $1",
   "longLine": "Tämä kuva on $1 näyttöä korkea. Näet ensimmäiset $2, jotka ovat ilmaisia.",
   "proBody": "Enintään $1 näytön vierityskuvat ovat ilmaisia, samoin ensimmäiset $2 pidempää. SnapApp Prossa ei ole rajaa, ja se kattaa myös SnapApp Steps Recorderin ja snapapp.im-sivuston Mac-sovelluksen."
@@ -659,6 +675,7 @@
   "stays": "SnapApp остаётся рядом с часами и ждёт следующего снимка.",
   "privacyLine": "Ничего не отправляется: картинки остаются на этом компьютере.",
   "freeLine": "Снимки с прокруткой до $1 экранов бесплатны.",
+  "cutShort": "Снимок обрывается раньше конца. Сделайте его ещё раз и крутите колёсико мыши сами, чуть медленнее.",
   "freeLeft": "Осталось бесплатных длинных картинок: $1",
   "longLine": "Высота этой картинки в экранах: $1. Вы видите первые $2, они бесплатны.",
   "proBody": "Снимки с прокруткой до $1 экранов бесплатны, как и первые $2 более длинных. В SnapApp Pro нет ограничений, и он действует также для SnapApp Steps Recorder и приложения для Mac с snapapp.im."
@@ -698,6 +715,7 @@
   "stays": "SnapApp залишається біля годинника й чекає на наступний знімок.",
   "privacyLine": "Нічого не надсилається: ваші зображення залишаються на цьому комп’ютері.",
   "freeLine": "Знімки з прокручуванням до $1 екранів безкоштовні.",
+  "cutShort": "Знімок закінчується раніше кінця. Зробіть його ще раз і крутіть коліщатко миші самі, трохи повільніше.",
   "freeLeft": "Залишилося безкоштовних довгих зображень: $1",
   "longLine": "Висота цього зображення в екранах: $1. Ви бачите перші $2, вони безкоштовні.",
   "proBody": "Знімки з прокручуванням до $1 екранів безкоштовні, як і перші $2 довших. SnapApp Pro не має обмежень і діє також для SnapApp Steps Recorder і програми для Mac із snapapp.im."
@@ -737,6 +755,7 @@
   "stays": "SnapApp は時計の横で次の切り取りを待っています。",
   "privacyLine": "何もアップロードされません。画像はこの PC に残ります。",
   "freeLine": "$1 画面分までのスクロール画像は無料です。",
+  "cutShort": "この画像は最後まで入っていません。もう一度撮影し、マウスのホイールを自分で少しゆっくり回してください。",
   "freeLeft": "無料で使える長い画像の残り：$1",
   "longLine": "この画像は $1 画面分の高さです。表示中の最初の $2 画面分は無料です。",
   "proBody": "$1 画面分までのスクロール画像は無料です。それより長い画像も最初の $2 枚は無料です。SnapApp Pro なら制限がなく、SnapApp Steps Recorder と snapapp.im の Mac アプリでも使えます。"
@@ -776,6 +795,7 @@
   "stays": "SnapApp은 시계 옆에서 다음 캡처를 기다립니다.",
   "privacyLine": "아무것도 업로드되지 않습니다. 이미지는 이 PC에만 있습니다.",
   "freeLine": "$1화면까지의 스크롤 이미지는 무료입니다.",
+  "cutShort": "이 이미지는 끝까지 담기지 않았습니다. 다시 캡처하면서 마우스 휠을 직접 조금 더 천천히 돌려 주세요.",
   "freeLeft": "남은 무료 긴 이미지: $1",
   "longLine": "이 이미지는 $1화면 높이입니다. 무료인 처음 $2화면이 보입니다.",
   "proBody": "$1화면까지의 스크롤 이미지는 무료이고, 더 긴 이미지도 처음 $2장은 무료입니다. SnapApp Pro는 제한이 없으며 SnapApp Steps Recorder와 snapapp.im의 Mac 앱에서도 쓸 수 있습니다."
@@ -815,6 +835,7 @@
   "stays": "SnapApp 会留在时钟旁边，随时可以再截图。",
   "privacyLine": "不会上传任何内容：图片只留在这台电脑上。",
   "freeLine": "$1 屏以内的滚动截图免费。",
+  "cutShort": "这张图片没有截到末尾。请重新截图，并自己慢一点转动鼠标滚轮。",
   "freeLeft": "剩余的免费长图：$1",
   "longLine": "这张图片高 $1 屏。您看到的是免费的前 $2 屏。",
   "proBody": "$1 屏以内的滚动截图免费，更长的前 $2 张也免费。SnapApp Pro 没有限制，也适用于 SnapApp Steps Recorder 和 snapapp.im 的 Mac 应用。"
@@ -854,6 +875,7 @@
   "stays": "SnapApp 會留在時鐘旁邊，隨時可以再擷取。",
   "privacyLine": "不會上傳任何內容：圖片只留在這台電腦上。",
   "freeLine": "$1 個畫面以內的捲動擷圖免費。",
+  "cutShort": "這張圖片沒有擷取到結尾。請重新擷取，並自己慢一點轉動滑鼠滾輪。",
   "freeLeft": "剩餘的免費長圖：$1",
   "longLine": "這張圖片高 $1 個畫面。您看到的是免費的前 $2 個畫面。",
   "proBody": "$1 個畫面以內的捲動擷圖免費，更長的前 $2 張也免費。SnapApp Pro 沒有限制，也適用於 SnapApp Steps Recorder 和 snapapp.im 的 Mac App。"

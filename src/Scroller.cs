@@ -43,6 +43,8 @@ namespace SnapAppWindows
         }
 
         private int Free { get; }
+        /// <summary>It lost its place too often and stopped before the end, which the person is told.</summary>
+        public bool Cut { get; private set; }
 
         public void Start()
         {
@@ -104,7 +106,7 @@ namespace SnapAppWindows
                         else if (turned && !lost && ++quiet > Tries) break; // nothing moves any more: the end
                         if (lost)
                         {
-                            Tell(); if (++losses > Losses) break;
+                            Tell(); if (++losses > Losses) { Cut = true; break; }
                             Wheel(Math.Max(1, (notches + 1) / 2)); notches = 1; lost = turned = false; calm.Restart(); continue;
                         }
                         Wheel(-notches); turned = true; calm.Restart();

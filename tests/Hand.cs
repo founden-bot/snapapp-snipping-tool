@@ -89,8 +89,10 @@ internal static class Hand
                         while (DateTime.Now < until && answer == "none")
                         {
                             var w = c[2] == "" ? AutomationElement.RootElement : Window(c[2]);
-                            if (w != null)
-                                foreach (AutomationElement e in w.FindAll(TreeScope.Descendants, Condition.TrueCondition))
+                            // A window that closes while it is looked through ends that look, never the search.
+                            AutomationElementCollection seen = null; try { seen = w?.FindAll(TreeScope.Descendants, Condition.TrueCondition); } catch (Exception) { }
+                            if (seen != null)
+                                foreach (AutomationElement e in seen)
                                     try
                                     {
                                         var n = e.Current; if (!Regex.IsMatch(n.Name ?? "", c[3], RegexOptions.IgnoreCase) || n.IsOffscreen || n.BoundingRectangle.IsEmpty || (c.Length > 4 && n.ControlType.ProgrammaticName != "ControlType." + c[4])) continue;
@@ -110,6 +112,9 @@ internal static class Hand
                     case "place": // place <window> x y w h
                         var p = Window(c[1]); if (p == null) { answer = "none"; break; }
                         var h = new IntPtr(p.Current.NativeWindowHandle); ShowWindow(h, 9); MoveWindow(h, int.Parse(c[2]), int.Parse(c[3]), int.Parse(c[4]), int.Parse(c[5]), true); SetForegroundWindow(h); break;
+                    case "close": // close <window>, as its own cross does
+                        var shut = Window(c[1]); if (shut == null) { answer = "none"; break; }
+                        ((WindowPattern)shut.GetCurrentPattern(WindowPattern.Pattern)).Close(); break;
                     case "shot":
                         var b = Screen.PrimaryScreen.Bounds;
                         using (var picture = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(picture)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); picture.Save(c[1]); }
