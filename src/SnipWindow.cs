@@ -33,7 +33,11 @@ namespace SnapAppWindows
             Load += async (s, e) => await Open();
         }
 
-        protected override void Opened(CoreWebView2 web) => web.SetVirtualHostNameToFolderMapping(new Uri(Store).Host, Host.Snips, CoreWebView2HostResourceAccessKind.Allow);
+        protected override void Opened(CoreWebView2 web)
+        {
+            System.IO.Directory.CreateDirectory(Host.Snips); // the mapping refuses a folder that is not there
+            web.SetVirtualHostNameToFolderMapping(new Uri(Store).Host, Host.Snips, CoreWebView2HostResourceAccessKind.Allow);
+        }
 
         public void Edit(Snip next) { snip = next; if (ready) Show(next); Front(); }
         public void Front() => Raise();
