@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapApp</title>
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="snip.css">
+</head>
+<body data-view="loading">
+  <header class="bar">
+    <button class="brand" id="home" type="button"><img src="icons/32.png" alt="" width="20" height="20"><span data-t="appShort"></span></button>
+    <span class="spacer"></span>
+    <button class="secondary" id="again" type="button" data-t="newSnip"></button>
+    <div class="files" id="files">
+      <button class="secondary" id="text" type="button" data-t="copyText"></button>
+      <div class="menu"><button class="secondary" id="save" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kinds"><span data-t="save"></span><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="kinds" id="kinds" role="menu" hidden><button type="button" role="menuitem" data-kind="png">PNG</button><button type="button" role="menuitem" data-kind="jpg">JPEG</button><button type="button" role="menuitem" data-kind="pdf">PDF</button></div></div>
+      <button class="primary" id="copy" type="button" data-t="copy"></button>
+    </div>
+  </header>
+
+  <main class="start">
+    <h1 data-t="homeTitle"></h1>
+    <p class="lead" id="lead"></p>
+    <button class="primary large" id="snip" type="button" data-t="newSnip"></button>
+    <p data-t="scrollLine"></p>
+    <section class="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title" data-t="settings"></h2>
+      <label class="line"><span data-t="shortcut"></span><select id="shortcut"></select></label>
+      <p class="warn" id="taken" data-t="shortcutTaken" hidden></p>
+      <label class="line" id="start-line"><span data-t="atStart"></span><input type="checkbox" id="start" role="switch"></label>
+    </section>
+    <p class="quiet" data-t="stays"></p>
+    <p class="quiet" data-t="privacyLine"></p>
+    <p class="quiet" id="pro-line"><span id="pro-state"></span> <button class="link" id="home-pro" type="button" data-t="getPro"></button></p>
+  </main>
+
+  <section class="edit" aria-label="Editor">
+    <div class="offer" id="offer" role="status" hidden><p id="offer-text"></p><button class="primary" id="offer-pro" type="button" data-t="getPro"></button></div>
+    <div id="editor"></div>
+  </section>
+
+  <dialog id="pro-window" aria-labelledby="pro-title">
+    <h2 id="pro-title" data-t="proTitle"></h2>
+    <p id="pro-body"></p>
+    <p class="price" id="pro-price" hidden></p>
+    <div class="actions">
+      <button class="primary large" id="pro-buy" type="button" data-t="getPro"></button>
+      <button class="link quiet" id="pro-close" type="button" data-t="notNow"></button>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span></div>
+  <script type="module" src="snip.js"></script>
+</body>
+</html>

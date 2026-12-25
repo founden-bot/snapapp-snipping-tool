@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Long page</title>
+<style>
+  body { margin: 0; font: 17px/1.4 "Segoe UI", sans-serif; color: #1c2430; }
+  header { position: sticky; top: 0; height: 48px; padding: 0 70px; display: flex; align-items: center; background: #0b2a4a; color: #fff; font-weight: 600; z-index: 2; }
+  p { margin: 0; height: 100px; box-sizing: border-box; padding: 14px 20px 0 70px; border-bottom: 1px solid #d9dee6; position: relative; }
+  p::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 44px; background: rgb(var(--n), calc(250 - var(--n)), 120); }
+</style>
+<header>Orders of this week</header>
+<script>
+  // Sixty rows of 100 points. The strip at the left of each says in its colour which row it is.
+  const words = 'room lamp paper blue seven garden coffee window street paint corner river table music letter winter bread glass'.split(' ');
+  let seed = 11; const dice = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let i = 0; i < 60; i++) { const p = document.createElement('p'); p.style.setProperty('--n', i * 4); p.textContent = `Order ${1000 + i}: ` + Array.from({ length: 7 + dice(9) }, () => words[dice(words.length)]).join(' '); document.body.append(p); }
+</script></html>

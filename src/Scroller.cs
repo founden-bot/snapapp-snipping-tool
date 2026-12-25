@@ -1,0 +1,146 @@
+using System;
+using System.Drawing;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace SnapAppWindows
+{
+    /// <summary>
+    /// A long screenshot: the picked part is scrolled down to its end by itself, or by the person's own wheel the moment they
+    /// take the mouse, and what passes becomes one tall picture. Done, Escape or the end of the page finishes it.
+    /// </summary>
+    internal sealed class Scroller : IDisposable
+    {
+        /// <summary>As tall as the editor can still draw on, and as much as an ordinary PC keeps in memory with ease.</summary>
+        private const int MostRows = 30000; private const long MostPixels = 60_000_000;
+        private const int Beat = 24, Rest = 130, Patience = 650, Tries = 3;
+
+        [StructLayout(LayoutKind.Sequential)] private struct MOUSEINPUT { public int dx, dy; public int data; public uint flags, time; public IntPtr extra; }
+        [StructLayout(LayoutKind.Sequential)] private struct INPUT { public int type; public MOUSEINPUT mi; }
+        [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
+        [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+        [DllImport("user32.dll")] private static extern bool GetCursorPos(out Native.POINT at);
+        [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint with, uint key);
+        [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+
+        private readonly Rectangle part; private readonly string whole, first; private readonly Action<int> done;
+        private readonly FloatBar bar; private readonly Border border; private readonly KeyWindow keys;
+        private readonly double scale; private readonly Control home;
+        private volatile bool stop;
+        private Thread work;
+
+        /// <param name="done">Told on the window's own thread: how many rows the picture has, 0 when there is none.</param>
+        public Scroller(Control home, Rectangle part, string whole, string first, int free, Action<int> done)
+        {
+            this.home = home; this.part = part; this.whole = whole; this.first = first; this.done = done; Free = free;
+            var middle = new Point(part.X + part.Width / 2, part.Y + part.Height / 2); Desk.ScreenAt(middle, out scale);
+            border = new Border(part, (int)Math.Round(3 * scale));
+            bar = new FloatBar(middle, (size, screen) => Snipper.Place(part, size, screen, (int)Math.Round(12 * scale)), Words.Get("scrolling"), new FloatBar.Button { Name = "done", Word = Words.Get("done"), Main = true });
+            bar.Pressed += _ => stop = true;
+            keys = new KeyWindow(() => stop = true);
+        }
+
+        private int Free { get; }
+
+        public void Start()
+        {
+            border.Show(); bar.Show();
+            // What stands under the part comes to the front, so its own keys and wheel work as they do for the person.
+            var under = Native.GetAncestor(Native.WindowFromPoint(new Native.POINT { X = Hold.X, Y = Hold.Y }), Native.GA_ROOT);
+            if (under != IntPtr.Zero) Native.SetForegroundWindow(under);
+            work = new Thread(() => { int rows = 0; try { rows = Run(); } catch (Exception e) { Log.Write("scroll: " + e); } home.BeginInvoke(new Action(() => { Dispose(); done(rows); })); }) { IsBackground = true, Name = "scroll" };
+            work.Start();
+        }
+
+        /// <summary>Where the pointer waits while the page moves: over the part, off its middle, where fewer things light up under it.</summary>
+        private Point Hold => new Point(part.Right - Math.Max(6, part.Width / 9), part.Y + part.Height / 2);
+
+        private static void Wheel(int notches)
+        {
+            var turn = new[] { new INPUT { type = 0, mi = new MOUSEINPUT { flags = 0x0800, data = 120 * notches } } };
+            SendInput(1, turn, Marshal.SizeOf(typeof(INPUT)));
+        }
+
+        private int Run()
+        {
+            using (var stitch = new Stitch((int)Math.Round(20 * scale), MostPixels, MostRows))
+            {
+                Canvas now = new Canvas(part.Width, part.Height), last = new Canvas(part.Width, part.Height);
+                try
+                {
+                    Thread.Sleep(180); // until the held screen has gone
+                    now.Take(part.Location); stitch.Add(now); (now, last) = (last, now);
+                    SetCursorPos(Hold.X, Hold.Y); Thread.Sleep(60); GetCursorPos(out var held);
+                    bool byHand = false, turned = false, lost = false; int notches = 1, quiet = 0, before = stitch.Rows, said = 0;
+                    var calm = Stopwatch.StartNew();
+                    while (!stop)
+                    {
+                        Thread.Sleep(Beat);
+                        now.Take(part.Location);
+                        if (!now.Same(last))
+                        {
+                            var came = stitch.Add(now); (now, last) = (last, now); calm.Restart();
+                            if (came == Stitch.Came.Full || came == Stitch.Came.Failed) break;
+                            if (came == Stitch.Came.Moved) { quiet = 0; lost = false; } else if (came == Stitch.Came.Lost) lost = true;
+                            int rows = stitch.Rows;
+                            if (lost != (said < 0) || rows / 100 != said) { said = lost ? -1 : rows / 100; Say(lost ? Words.Get("scrollBack") : Words.Get("scrolled", Screens(rows)), lost); }
+                        }
+                        GetCursorPos(out var at);
+                        if (!byHand && (Math.Abs(at.X - held.X) > 12 || Math.Abs(at.Y - held.Y) > 12)) { byHand = true; Say(Words.Get("scrollOn"), false); said = 0; }
+                        if (byHand || calm.ElapsedMilliseconds < Rest) continue;
+                        // The page has come to rest: how far one notch of the wheel took it says how many the next turn can have.
+                        if (turned && calm.ElapsedMilliseconds < Patience && quiet > 0) continue;
+                        int gained = stitch.Rows - before; before = stitch.Rows;
+                        if (turned && gained > 0) { notches = Next(notches, gained, part.Height); quiet = 0; }
+                        else if (turned && ++quiet > Tries) break; // nothing moves any more: the end
+                        if (lost) { Wheel(Math.Max(1, notches / 2)); notches = 1; lost = false; turned = false; calm.Restart(); continue; }
+                        Wheel(-notches); turned = true; calm.Restart();
+                    }
+                    // Whatever moved in the last moment belongs to it too.
+                    if (stop) { now.Take(part.Location); if (!now.Same(last)) stitch.Add(now); }
+                }
+                finally { now.Dispose(); last.Dispose(); }
+                Say(Words.Get("joining"), false);
+                return stitch.Finish(whole, first, Free * part.Height);
+            }
+        }
+
+        /// <summary>How many notches move the page by about half of the part, so that two pictures always share enough.</summary>
+        internal static int Next(int notches, int gained, int height) => Math.Max(1, Math.Min(8, (int)(height * 0.55 * notches / Math.Max(1, gained))));
+        /// <summary>How many parts tall it is: 3.4.</summary>
+        private string Screens(int rows) => ((double)rows / part.Height).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture);
+        private void Say(string line, bool warn) { try { home.BeginInvoke(new Action(() => { if (!bar.IsDisposed) bar.Say(line, warn); })); } catch (InvalidOperationException) { } }
+
+        public void Dispose() { keys.Dispose(); bar.Close(); border.Dispose(); }
+
+        /// <summary>Escape, wherever the keyboard is.</summary>
+        private sealed class KeyWindow : NativeWindow, IDisposable
+        {
+            private readonly Action pressed;
+            public KeyWindow(Action pressed) { this.pressed = pressed; CreateHandle(new CreateParams()); RegisterHotKey(Handle, 1, 0, 0x1B); }
+            protected override void WndProc(ref Message m) { if (m.Msg == 0x0312) pressed(); base.WndProc(ref m); }
+            public void Dispose() { if (Handle != IntPtr.Zero) { UnregisterHotKey(Handle, 1); DestroyHandle(); } }
+        }
+
+        /// <summary>A blue line around the part, outside of it, that clicks go through.</summary>
+        private sealed class Border : IDisposable
+        {
+            private readonly Side[] sides;
+            public Border(Rectangle r, int w) => sides = new[] { new Side(new Rectangle(r.X - w, r.Y - w, r.Width + 2 * w, w)), new Side(new Rectangle(r.X - w, r.Bottom, r.Width + 2 * w, w)), new Side(new Rectangle(r.X - w, r.Y, w, r.Height)), new Side(new Rectangle(r.Right, r.Y, w, r.Height)) };
+            public void Show() { foreach (var s in sides) s.Show(); }
+            public void Dispose() { foreach (var s in sides) s.Close(); }
+            private sealed class Side : Form
+            {
+                private readonly Rectangle at;
+                public Side(Rectangle at) { this.at = at; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.Manual; MinimumSize = new Size(1, 1); Bounds = at; BackColor = Look.Blue; }
+                protected override bool ShowWithoutActivation => true;
+                protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW | Native.WS_EX_TOPMOST | 0x20; return p; } }
+                protected override void WndProc(ref Message m) { if (m.Msg == 0x02E0) return; base.WndProc(ref m); }
+                protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Native.SetWindowDisplayAffinity(Handle, Native.WDA_EXCLUDEFROMCAPTURE); }
+                protected override void OnShown(EventArgs e) { base.OnShown(e); Bounds = at; }
+            }
+        }
+    }
+}

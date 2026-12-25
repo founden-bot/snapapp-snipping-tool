@@ -1,2 +1,25 @@
-# snapapp-snipping-tool
-Snipping tool for Windows 10 and 11: scrolling screenshots, copy text from the screen, mark up. x64 and Arm.
+# SnapApp Snipping Tool for Windows
+
+Snip any part of your screen, scroll down a whole page into one picture, copy the text you see, and mark it up. For Windows 10 (1809) or later and Windows 11, on x64 and Arm. About two megabytes, no account, nothing uploaded.
+
+**[Download the newest version](https://github.com/founden-bot/snapapp-snipping-tool/releases/latest)** · [About the app](https://snapapp.im/snipping-tool-windows)
+
+## What it does
+
+- **Snip**: press Alt+Shift+S (or Print Screen, or another shortcut) in any program. Drag over a part of the screen, or click a window.
+- **Scroll**: pick the part that scrolls and press Scroll. The page goes down by itself and everything that passes becomes one tall picture. Move the mouse to scroll at your own pace.
+- **Copy text**: the words in the picked part are in your clipboard, read on your PC by the text recognition Windows has.
+- **Mark up**: arrows, boxes, text, numbered steps, a highlighter, a spotlight, crop, and a redaction that cannot be worked back.
+- **Save** as PNG, JPEG or a PDF on A4 pages.
+
+Everything is free, scrolling pictures up to three screens tall included, and your first three longer ones too. [SnapApp Pro](https://snapapp.im/pricing) takes that limit away.
+
+## Privacy
+
+Your pictures stay on your PC. The app asks snapapp.im for a newer version once a day, for the price when it shows Pro, and for your licence after you press Get Pro. It never sends a picture, a text or a name of a file or a program.
+
+## How it is made
+
+`src/` is a small .NET Framework 4.8 program, `web/` the page it shows in WebView2 (both are part of Windows), and `native/out/` holds the part that joins the pictures. Every build is used by a real mouse on Windows Server 2025 (x64) and Windows 11 (Arm): `tests/live.mjs`.
+
+SnapApp is made by O-mega Enterprise, Inc. Questions: hello@snapapp.im

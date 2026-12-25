@@ -1,0 +1,33 @@
+/* On top of page.css, which the Steps Recorder's page has too: the first screen, and the editor under its bar. */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+body[data-view="loading"] > *, body:not([data-view="edit"]) :is(.edit, #files, #again), body[data-view="edit"] .start { display: none; }
+.bar { flex: none; }
+.brand { min-height: 32px; font-weight: 650; }
+.files { gap: 8px; }
+.menu { position: relative; }
+.kinds { position: absolute; z-index: 9; inset-inline-end: 0; top: calc(100% + 6px); min-width: 130px; padding: 6px; display: grid; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(24, 33, 47, 0.18); }
+.kinds button { justify-content: flex-start; min-height: 36px; padding: 0 12px; border-radius: 8px; font-weight: 600; }
+.kinds button:is(:hover, :focus-visible) { background: #f0f3f6; }
+.start { width: 100%; max-width: 560px; overflow: auto; padding: 48px 24px 40px; margin: 0 auto; }
+.start h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; letter-spacing: -0.01em; }
+.start p { margin: 0 0 14px; }
+.lead { font-size: 17px; }
+.lead kbd { font: inherit; font-weight: 650; padding: 1px 8px; border-radius: 6px; background: #eef1f5; white-space: nowrap; }
+.start > .primary { margin: 8px 0 22px; padding: 0 22px; }
+.settings { margin: 26px 0; padding: 18px 20px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.settings h2 { margin: 0 0 6px; font-size: 15px; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.line select { font: inherit; font-weight: 600; color: inherit; min-height: 34px; padding: 0 10px; border: 0; border-radius: 9px; background: #eef1f5; }
+.line input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #c4cbd5; position: relative; cursor: pointer; transition: background 0.15s; }
+.line input::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 18px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
+.line input:checked { background: var(--blue); }
+.line input:checked::before { translate: 16px 0; }
+.line :is(select, input):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.warn { color: var(--red); font-size: 13px; }
+.edit { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#editor { flex: 1; min-height: 0; }
+.offer { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 20px; background: #eaf3fd; }
+.offer p { margin: 0; flex: 1 1 320px; }
+@media (max-width: 720px) { .brand span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .line input, .line input::before { transition: none; } }
