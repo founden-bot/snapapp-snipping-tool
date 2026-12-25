@@ -22,7 +22,8 @@ jobs:
           $v = (Get-Content VERSION).Trim(); $app = "$env:LOCALAPPDATA\Programs\SnapApp Snipping Tool\SnapApp Snipping Tool.exe"
           choco install snapapp-snipping-tool --version $v --source "$PWD\out" -y --no-progress; if ($LASTEXITCODE) { exit 1 }
           $got = (Get-Item $app).VersionInfo.FileVersion; "installed $got"; if (-not $got.StartsWith($v)) { throw "not $v" }
-          $run = Start-Process $app -PassThru; Start-Sleep 6; if ($run.HasExited) { throw "the app closed by itself: $($run.ExitCode)" }; "the app runs"
+          # After an install without a word it already waits next to the clock.
+          Start-Sleep 6; if (-not (Get-Process 'SnapApp Snipping Tool' -ErrorAction Ignore)) { throw "the app does not run" }; "the app runs"
           choco uninstall snapapp-snipping-tool -y; if ($LASTEXITCODE) { exit 1 }
           Start-Sleep 3; if (Test-Path $app) { throw "the app is still there after the uninstall" }; "removed whole"
       - name: Put the package on the release
