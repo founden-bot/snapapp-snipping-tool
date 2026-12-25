@@ -31,6 +31,9 @@
     <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.26100.9457" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="UIAutomationProvider" />
+    <Reference Include="UIAutomationTypes" />
+    <Reference Include="WindowsBase" />
     <None Include="..\web\**" LinkBase="web" CopyToOutputDirectory="Always" />
     <None Include="..\native\out\**\snaplong.dll" Link="%(RecursiveDir)snaplong.dll" CopyToOutputDirectory="Always" />
   </ItemGroup>

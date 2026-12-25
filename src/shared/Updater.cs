@@ -65,7 +65,7 @@ namespace SnapAppWindows
                 using (var rsa = new RSACng())
                 {
                     rsa.ImportParameters(new RSAParameters { Modulus = Convert.FromBase64String(Modulus), Exponent = new byte[] { 1, 0, 1 } });
-                    return rsa.VerifyData(Encoding.UTF8.GetBytes(version + "\n" + sha256.ToLowerInvariant()), Convert.FromBase64String(signature), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                    return rsa.VerifyData(Encoding.UTF8.GetBytes(App.Seal + version + "\n" + sha256.ToLowerInvariant()), Convert.FromBase64String(signature), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
                 }
             }
             catch (Exception) { return false; }

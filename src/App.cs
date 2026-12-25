@@ -11,6 +11,8 @@ namespace SnapAppWindows
         public const string Agent = "SnapAppSnip";
         /// <summary>Where its newest version stands, and what that installer's name begins with.</summary>
         public const string Feed = "https://snapapp.im/download/snipping-tool-windows.json", Setup = "SnapApp-Snipping-Tool-Setup-";
+        /// <summary>What a release's signature begins with, so that no other app's installer passes as this one's.</summary>
+        public const string Seal = "snipping-tool-windows\n";
         /// <summary>The address its page has inside the app, which exists nowhere else.</summary>
         public const string Origin = "https://snip.snapapp.example";
         /// <summary>What only the tests set.</summary>

@@ -42,6 +42,7 @@ try {
   await hand('place', 'Long page', 40, 20, 900, 700); await wait(1500);
   await snipNow(); await hand('move', 420, 400); await wait(400); await hand('shot', path.join(said, 'screen-1-window-under-pointer.png'));
   await hand('drag', 130, 250, 640, 450); await wait(500); await hand('shot', path.join(said, 'screen-2-picked.png'));
+  say(`        on the bar: ${await hand('tree', 'SnapApp Snipping Tool')}`);
   is(await press('^Copy$', 'Button'), 'the bar has Copy');
   let has = await clip('clip-1.png');
   is(has[0] === 'picture' && Math.abs(has[1] - 510) <= 1 && Math.abs(has[2] - 200) <= 1, `copied: ${has.join(' ')}`);

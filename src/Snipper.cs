@@ -21,7 +21,7 @@ namespace SnapAppWindows
         private readonly Canvas still, dim, shown;
         private readonly Rectangle desk = Desk.All;
         private readonly List<Rectangle> windows = Desk.Windows();
-        private readonly List<Tool> tools = new List<Tool>();
+        private readonly List<Tool> tools = new List<Tool>(); private readonly Spoken spoken;
         private Rectangle picked, over, bar; // all from the corner of this window
         private bool chosen;                 // a part is picked and its bar is there
         private Point down; private Rectangle before; private string grip; private bool dragging, moved;
@@ -32,7 +32,8 @@ namespace SnapAppWindows
         {
             still = new Canvas(desk.Width, desk.Height); still.Take(desk.Location);
             dim = still.Dimmed(); shown = new Canvas(desk.Width, desk.Height);
-            Text = Words.Get("appShort"); AccessibleRole = AccessibleRole.Window;
+            Text = Words.Get("appShort");
+            spoken = new Spoken(this, () => chosen ? picked.Width + " \u00D7 " + picked.Height : Words.Get("snipHint"), () => tools.Select(t => new Spoken.Part { Word = t.Word, At = t.At, Press = () => End(t.What) }));
             FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; AutoScaleMode = AutoScaleMode.None; StartPosition = FormStartPosition.Manual; Bounds = desk;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque, true); SetStyle(ControlStyles.OptimizedDoubleBuffer, false);
             Cursor = Cursors.Cross; KeyPreview = true;
@@ -56,7 +57,7 @@ namespace SnapAppWindows
 
         protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= Native.WS_EX_TOOLWINDOW | Native.WS_EX_TOPMOST; return p; } }
         // Screens of different sizes: this window is in points of the screen itself, so Windows need not make it larger or smaller.
-        protected override void WndProc(ref Message m) { if (m.Msg == 0x02E0) return; base.WndProc(ref m); }
+        protected override void WndProc(ref Message m) { if (m.Msg == 0x02E0 || spoken?.Answer(ref m) == true) return; base.WndProc(ref m); }
         protected override void OnShown(EventArgs e) { base.OnShown(e); Bounds = desk; Activate(); Native.SetForegroundWindow(Handle); }
         // Another program that comes in front (a call, a lock) ends the snip; a held screen nobody can leave is worse than none.
         protected override void OnDeactivate(EventArgs e) { base.OnDeactivate(e); if (Visible && App.Setting("STAY") == null) End(What.Close); }
@@ -196,7 +197,7 @@ namespace SnapAppWindows
             var size = new Size(x - S(2) + pad, high);
             var screen = Desk.ScreenAt(new Point(picked.X + picked.Width / 2 + desk.X, picked.Y + picked.Height / 2 + desk.Y), out _, true); screen.Offset(-desk.X, -desk.Y);
             bar = new Rectangle(Place(picked, size, screen, S(10)), size);
-            foreach (var t in tools) t.At.Offset(bar.Location);
+            foreach (var t in tools) t.At.Offset(bar.Location); spoken.Changed();
         }
 
         /// <summary>Under what is picked, else above it, else inside its foot; always whole on the screen.</summary>
@@ -293,27 +294,6 @@ namespace SnapAppWindows
         {
             if (all) { still.Dispose(); dim.Dispose(); shown.Dispose(); letters?.Dispose(); symbols?.Dispose(); small?.Dispose(); }
             base.Dispose(all);
-        }
-
-        // ---------- for a screen reader ----------
-        protected override AccessibleObject CreateAccessibilityInstance() => new Reading(this);
-        private sealed class Reading : ControlAccessibleObject
-        {
-            private readonly Snipper on; public Reading(Snipper on) : base(on) { this.on = on; }
-            public override int GetChildCount() => on.tools.Count;
-            public override AccessibleObject GetChild(int index) => index < on.tools.Count ? new Part(this, on, on.tools[index]) : null;
-            public override string Name { get => on.chosen ? on.picked.Width + " \u00D7 " + on.picked.Height : Words.Get("snipHint"); set { } }
-        }
-        private sealed class Part : AccessibleObject
-        {
-            private readonly AccessibleObject parent; private readonly Snipper on; private readonly Tool tool;
-            public Part(AccessibleObject parent, Snipper on, Tool tool) { this.parent = parent; this.on = on; this.tool = tool; }
-            public override AccessibleObject Parent => parent;
-            public override AccessibleRole Role => AccessibleRole.PushButton;
-            public override string Name { get => tool.Word; set { } }
-            public override Rectangle Bounds => on.RectangleToScreen(tool.At);
-            public override string DefaultAction => Name;
-            public override void DoDefaultAction() => on.BeginInvoke(new Action(() => on.End(tool.What)));
         }
     }
 }
