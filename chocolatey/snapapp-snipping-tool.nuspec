@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>snapapp-snipping-tool</id>
+    <version>1.0.0</version>
+    <packageSourceUrl>https://github.com/founden-bot/snapapp-snipping-tool/tree/main/chocolatey</packageSourceUrl>
+    <owners>snapapp</owners>
+    <title>SnapApp Snipping Tool</title>
+    <authors>O-mega Enterprise, Inc.</authors>
+    <projectUrl>https://snapapp.im/snipping-tool-windows</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/founden-bot/snapapp-steps-recorder@main/docs/icon-256.png</iconUrl>
+    <copyright>Copyright O-mega Enterprise, Inc. All rights reserved.</copyright>
+    <licenseUrl>https://snapapp.im/legal/terms</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/founden-bot/snapapp-snipping-tool</projectSourceUrl>
+    <docsUrl>https://snapapp.im/snipping-tool-windows</docsUrl>
+    <bugTrackerUrl>https://github.com/founden-bot/snapapp-snipping-tool/issues</bugTrackerUrl>
+    <tags>snipping-tool screenshot scrolling-screenshot screen-capture ocr annotation redaction pdf</tags>
+    <summary>A snipping tool that scrolls: a page, chat, mail or list that is longer than the screen becomes one tall picture. Copies text, draws, redacts, and saves PNG, JPEG and PDF.</summary>
+    <description><![CDATA[
+Press Alt+Shift+S in any program and pick a window or a part of the screen. Copy it, save it, mark it up, copy the text in it, or press Scroll: the page goes down by itself to its end and becomes one tall picture, with a header that stays on the screen in it once.
+
+## Features
+- Scrolling pictures of browsers, chats, mail, documents, File Explorer and other programs that follow the mouse wheel
+- Copies the words in a picture, a video or an error message, read on the PC by the text recognition Windows has
+- Arrows, boxes, text, numbered steps, a highlighter, a spotlight, crop, and a redaction that cannot be worked back
+- Saves PNG, JPEG, or a PDF on A4 pages
+- Works offline, with no account; pictures stay on the PC
+- Windows 10 (1809) or later and Windows 11, x64 and Arm64, 22 languages
+
+## Notes
+- Installs for the current user and needs no administrator.
+- Everything is free, scrolling pictures up to three screens tall and the first three longer ones included. Longer ones after that need SnapApp Pro, a paid upgrade.
+]]></description>
+    <releaseNotes>https://github.com/founden-bot/snapapp-snipping-tool/releases/tag/v1.0.0</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
