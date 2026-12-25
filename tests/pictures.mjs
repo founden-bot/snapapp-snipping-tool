@@ -29,16 +29,16 @@ try {
   is(await tool.until(`window.editor?.image && document.body.dataset.view === 'edit'`), 'the editor');
   await hand('place', app, ...full); await wait(900);
   await tool.run(`const e = window.editor, blue = '#0075de', red = '#e5342b'; e.setState({ ...e.getState(), shapes: [
-    { id: 'a', kind: 'step', color: blue, size: 5, x: 62, y: 124 }, { id: 'b', kind: 'step', color: blue, size: 5, x: 62, y: 350 }, { id: 'c', kind: 'step', color: blue, size: 5, x: 62, y: 487 },
-    { id: 'd', kind: 'redact', color: '#111827', size: 4, x: 528, y: 692, w: 122, h: 38, style: 'solid', filled: true },
-    { id: 'e', kind: 'box', color: red, size: 5, x: 974, y: 560, w: 418, h: 66, filled: false }, { id: 'f', kind: 'arrow', color: red, size: 5, x1: 1010, y1: 400, x2: 1140, y2: 548 }, { id: 'g', kind: 'text', color: red, size: 5, x: 800, y: 340, text: 'Tell the installer' }] })`);
+    { id: 'a', kind: 'step', color: blue, size: 26, x: 62, y: 124 }, { id: 'b', kind: 'step', color: blue, size: 26, x: 62, y: 350 }, { id: 'c', kind: 'step', color: blue, size: 26, x: 62, y: 487 },
+    { id: 'd', kind: 'redact', color: '#111827', size: 4, x: 515, y: 690, w: 136, h: 42, style: 'solid', filled: true },
+    { id: 'e', kind: 'box', color: red, size: 5, x: 974, y: 560, w: 418, h: 66, filled: false }, { id: 'f', kind: 'arrow', color: red, size: 5, x1: 1180, y1: 408, x2: 1180, y2: 548 }, { id: 'g', kind: 'text', color: red, size: 36, x: 1036, y: 350, text: 'Tell the installer' }] })`);
   await shot('3-editor');
 
   // The text in it.
   await hand('place', example, ...full); await wait(900); await hand('click', 60, 600); await hand('keys', '%+s'); await wait(1000); await hand('drag', 200, 180, 1660, 700); await wait(400); is(await press('^Copy text$'), 'Copy text'); await wait(1500); await shot('4-text');
 
   // The whole thread, by itself.
-  await wait(3000); await hand('keys', '%+s'); await wait(1000); await hand('drag', 4, 44, 1898, 920); await wait(400); await shot('5-picked-to-scroll');
+  await wait(3000); await hand('keys', '%+s'); await wait(1000); await hand('drag', 4, 44, 1898, 1066); await wait(400); await shot('5-picked-to-scroll');
   is(await press('^Scroll$'), 'Scroll'); await wait(1500); await hand('shot', path.join(said, '6-scrolling.png'));
   is(await tool.until(`document.getElementById('toast-text').textContent.includes('left for free') || !document.getElementById('offer').hidden`, 60000), 'the whole thread');
   await hand('place', app, ...full); await wait(9000); await shot('7-long');
