@@ -6,6 +6,7 @@ on:
     inputs:
       os: { description: "Which machines use it", default: '["windows-2025", "windows-11-arm"]' }
       pictures: { description: "Take the listings' pictures too", type: boolean, default: false }
+      language: { description: "The language of those pictures (en-US or ja-JP)", default: 'en-US' }
 permissions:
   contents: write
 env:
@@ -96,7 +97,7 @@ jobs:
       - shell: bash
         run: gh release download "$TAG" -p kit.zip && 7z x -bso0 kit.zip
       - shell: pwsh
-        env: { SNAPAPP_SNIP_SHOW_BAR: "1" }
+        env: { SNAPAPP_SNIP_SHOW_BAR: "1", SNAPAPP_SNIP_LANGUAGE: "${{ inputs.language }}" }
         run: |
           foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
           # The test machine offers to install Linux every minute, in a window over everything: its starter does nothing here.
