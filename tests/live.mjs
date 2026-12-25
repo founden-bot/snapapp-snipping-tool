@@ -2,7 +2,7 @@
 // page scrolled by itself and by hand, the editor, its files, and its Pro window. Run by .github/workflows/build.yml.
 //   node tests/live.mjs <app folder> <hand.exe> <folder for the report>      with SNAPAPP_APP=snip
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { said, saves, scratch, home, wait, now, say, is, handRun, hand, find, start, quit, page, file } from './pc.mjs';
 
@@ -11,7 +11,7 @@ const clip = async (to) => { for (let i = 0; i < 20; i++) { const has = (await h
 const snipNow = async () => { await hand('keys', '%+s'); await wait(900); };
 // Reads the strip at the left of the test page in a picture of it: which rows there are, and how tall each one is.
 const STRIP = `const rows = async (address) => {
-  const bitmap = await createImageBitmap(await (await fetch(address)).blob()), c = new OffscreenCanvas(bitmap.width, bitmap.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bitmap, 0, 0);
+  const picture = new Image(); picture.crossOrigin = 'anonymous'; picture.src = address; await picture.decode(); const bitmap = await createImageBitmap(picture), c = new OffscreenCanvas(bitmap.width, bitmap.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bitmap, 0, 0);
   let x = -1; for (let at = 4; at < bitmap.width && x < 0; at += 6) { const d = g.getImageData(at, 0, 1, bitmap.height).data; let hits = 0; for (let y = 0; y < bitmap.height; y += 7) { const [r, v, b] = d.subarray(y * 4, y * 4 + 3); if (Math.abs(b - 120) < 3 && Math.abs(r + v - 250) < 4) hits++; } if (hits > bitmap.height / 7 * 0.5) x = at + 6; }
   if (x < 0) return { width: bitmap.width, height: bitmap.height, seen: [] };
   const d = g.getImageData(x, 0, 1, bitmap.height).data, seen = [];
@@ -66,11 +66,11 @@ try {
 
   // ---------- text ----------
   await hand('place', 'Long page', 40, 20, 900, 700); await wait(900);
-  await snipNow(); await hand('drag', 130, 230, 900, 480); await wait(400);
+  await snipNow(); await hand('drag', 110, 240, 905, 440); await wait(400);
   is(await press('^Copy text$', 'Button'), 'the bar has Copy text'); await wait(2500);
   await hand('shot', path.join(said, 'screen-4-text.png'));
   has = await clip(); say(`        text: ${has.join(' ').slice(0, 300)}`);
-  if (process.env.NO_READER) say('        this Windows has no text recognition'); else is(has[0] === 'text' && /Order 100\d/.test(has[1]) && (has[1].match(/Order 10\d\d/g) ?? []).length >= 2, 'the text is in the clipboard');
+  if (process.env.NO_READER) say('        this Windows has no text recognition'); else is(has[0] === 'text' && /Order 1001: room coffee glass paint paint window coffee table/.test(has[1]) && (has[1].match(/Order 10\d\d/g) ?? []).length >= 2, 'the text is in the clipboard');
 
   // ---------- a long page, by itself ----------
   await hand('place', 'Long page', 40, 20, 900, 700); await wait(900);
@@ -97,6 +97,30 @@ try {
   await snipNow(); await hand('drag', 130, 250, 640, 450); await wait(400); await press('^Scroll$', 'Button');
   is(await find('', '^Nothing scrolled there', undefined, 15000), 'where nothing scrolls it says so');
   await wait(500); await hand('shot', path.join(said, 'screen-8-nothing.png'));
+
+  // ---------- other programs: Notepad and File Explorer ----------
+  await app.run(`localStorage.setItem('snapapp-snip', JSON.stringify({ long: 0 })); document.getElementById('home').click()`);
+  const list = path.join(scratch, 'Long list'); mkdirSync(list, { recursive: true });
+  for (let i = 0; i < 120; i++) writeFileSync(path.join(list, `Invoice ${2000 + i}.txt`), 'one');
+  writeFileSync(path.join(scratch, 'Long note.txt'), Array.from({ length: 140 }, (_, i) => `Line ${3000 + i}: what was agreed on call number ${i * 7}`).join('\r\n'));
+  const snips = path.join(home, 'Snips');
+  for (const [title, command, args, first, last] of [['Long note', 'notepad.exe', [path.join(scratch, 'Long note.txt')], 'Line 3000', 'Line 3139'], ['Long list', 'explorer.exe', [list], 'Invoice 2000', 'Invoice 2119']]) {
+    spawn(command, args, { detached: true, stdio: 'ignore' });
+    for (let i = 0; i < 20 && !new RegExp(title).test(await hand('windows')); i++) await wait(700);
+    await wait(1500); await hand('place', title, 60, 40, 880, 640); await wait(900);
+    const before = new Set(readdirSync(snips)); began = Date.now();
+    await snipNow(); await hand('click', 500, 400); await wait(500); await press('^Scroll$', 'Button');
+    let made; for (let i = 0; i < 120 && !made; i++) { await wait(500); made = readdirSync(snips).find((one) => !before.has(one) && one.endsWith('.png') && !one.endsWith('-first.png')); }
+    is(made, `${title}: a picture after ${((Date.now() - began) / 1000).toFixed(1)} s`); await wait(1800);
+    if (made) {
+      copyFileSync(path.join(snips, made), path.join(said, `made-${title.replace(' ', '-')}.png`));
+      if (!process.env.NO_READER) { // read back by the app itself: the first line, the last one, and how many of them are there
+        await app.run(`document.getElementById('text').click()`); await wait(3500); has = await clip(); const text = has.join(' '), all = new Set(text.match(new RegExp(`${first.split(' ')[0]} ?\\d{4}`, 'g')) ?? []);
+        is(has[0] === 'text' && text.includes(first) && text.includes(last), `${title}: from ${first} to ${last}, ${all.size} different ones read`);
+      }
+    }
+    await hand('windows'); await app.run(`document.getElementById('home').click()`);
+  }
 
   // ---------- after the free ones: the first screens, and Pro ----------
   await app.run(`localStorage.setItem('snapapp-snip', JSON.stringify({ long: 3 }))`);

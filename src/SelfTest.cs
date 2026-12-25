@@ -40,6 +40,12 @@ namespace SnapAppWindows
 
             Joins(Is);
             Is("newer", Updater.Newer("1.0.10", "1.0.9"), true); Is("not newer", Updater.Newer("1.0.9", "1.0.9"), false);
+            // Signed with the release key for this app alone; the Steps Recorder's own test signature must not pass here.
+            var sha = string.Concat(Enumerable.Repeat("ab", 32));
+            const string signature = "yQPAlhuuBiLnnrqm0BbLklcyAtbiItnSJTbmCSigDdyEErOijUUD+zXa/wnRM0HWw0eX1tWhVS8d9MkYgdWEvoGVU54ZlL8Wu0spl4VAOjRKM/OIcv4P2dE9newjFR9IicXRD9x0g5tg+BuxjSPv5ZWFakVu2UrAplmQQfbd4+ZEiHBE2C8/tnCb683NpOODstAejQsyyp+spujkdPPrDl+wH7tZ537Q1XCojZY2TdJV8jcH57kF5mGlEUpoNFIMNU3Afw18zhju3dRXGkrgsFSV8ebge8Ik2dq9iFcvnaTmKYoYr7Ry23bHrneDeAFilMWs7XeWpbZkQV9GNDZLPwHbfc7VnoWyCuZRssz8g1IDokzaQhry7wFM7Ciaz8+owug0k+4bbEmeGWmHgK8XxSucEeO4DJXtZcKGZdx8QOIpsjwQKXfuHNtrN46fNcPw1hCbNYkSq/LQba7Yf7eVdeW7MftfSZN32i/witmdrUuriHPJnD4nopgPyuDwmsKc";
+            Is("a signed update", Updater.Signed("9.9.9", sha, signature), true);
+            Is("another version under that signature", Updater.Signed("9.9.8", sha, signature), false);
+            Is("another file under that signature", Updater.Signed("9.9.9", sha.Replace("ab", "ac"), signature), false);
             Is("no signature", Updater.Signed("9.9.9", "00", ""), false);
 
             report.Insert(0, passed + " of " + (passed + failed) + " rules passed" + Environment.NewLine);

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Kitchen at number 12</title>
+<style>
+  body { margin: 0; font: 16px/1.5 "Segoe UI", sans-serif; color: #1c2430; background: #f6f8fb; }
+  header { position: sticky; top: 0; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 28px; background: #fff; border-bottom: 1px solid #dfe5ed; font-weight: 600; font-size: 18px; z-index: 2; }
+  header small { font-weight: 400; color: #5b6778; font-size: 14px; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 28px 48px; }
+  .day { text-align: center; color: #5b6778; font-size: 13px; margin: 22px 0 14px; }
+  .m { max-width: 66%; margin: 0 0 12px; padding: 11px 16px; border-radius: 14px; background: #fff; border: 1px solid #e3e8ef; width: fit-content; }
+  .m b { display: block; font-size: 13px; color: #0a5fb4; } .m.me { margin-left: auto; background: #dcecfb; border-color: #cfe3f7; }
+  table { border-collapse: collapse; margin-top: 6px; font-size: 15px; } td { padding: 5px 18px 5px 0; border-bottom: 1px solid #edf0f4; } td:last-child { text-align: right; padding-right: 0; } tr:last-child td { font-weight: 600; border: 0; }
+</style>
+<header>Kitchen at number 12 <small>Anna, Ruben, Bright Tiles</small></header>
+<main id="chat"></main>
+<script>
+  const quote = '<table><tr><td>Old floor out</td><td>$ 420</td></tr><tr><td>Tiles, 18 m²</td><td>$ 1,134</td></tr><tr><td>Laying and grouting</td><td>$ 1,260</td></tr><tr><td>Skirting</td><td>$ 190</td></tr><tr><td>Total</td><td>$ 3,004</td></tr></table>';
+  const say = [['day', 'Monday, January 11'], ['Anna', 'Morning! The old floor has to go before the cabinets arrive on the 28th.'], ['me', 'How many days do you need for that?'], ['Bright Tiles', 'Two for the old floor, three for the new one. Then one day to dry before anybody walks on it.'], ['Ruben', 'So if you start on the 18th we make it, with two days to spare.'], ['me', 'The 18th works. Who has the key?'], ['Anna', 'The key box is next to the side door. Code 4471.'], ['Bright Tiles', 'Noted. Here is the quote, as we talked about it on Friday:' + quote], ['me', 'Is the skirting the white one?'], ['Bright Tiles', 'Yes, 90 mm, painted. You can still change it until Wednesday.'], ['day', 'Tuesday, January 12'], ['Ruben', 'Can we have the wider joint, 5 mm? I like it better with the big tiles.'], ['Bright Tiles', 'No problem, the price stays the same.'], ['me', 'Which gray is that? Light or the darker one?'], ['Bright Tiles', 'The darker one. It shows less in front of the sink.'], ['Anna', 'Good. Then it is decided: large tiles, dark joint, white skirting.'], ['me', 'I will order the sink today. It comes on the 26th.'], ['Ruben', 'I am there on the 18th to open the door, from 7:30.'], ['Bright Tiles', 'We need the parking spot in front of the house for the van. Can somebody keep it free?'], ['Anna', 'I will ask the neighbors. They leave at 7 anyway.'], ['day', 'Wednesday, January 13'], ['Bright Tiles', 'The tiles are in. Two boxes more than we need, so there are spare ones for later.'], ['me', 'Thank you. Leave the spare ones in the shed, please.'], ['Anna', 'And the invoice can go to Ruben, he does the paperwork for this one.'], ['Ruben', 'Yes. Send it to the usual address, I pay within a week.'], ['Bright Tiles', 'See you on Monday!']];
+  document.getElementById('chat').innerHTML = say.map(([who, what]) => who === 'day' ? `<div class="day">${what}</div>` : `<div class="m${who === 'me' ? ' me' : ''}">${who === 'me' ? '' : `<b>${who}</b>`}${what}</div>`).join('');
+</script></html>
