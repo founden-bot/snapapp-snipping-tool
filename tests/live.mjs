@@ -2,7 +2,7 @@
 // page scrolled by itself and by hand, the editor, its files, and its Pro window. Run by .github/workflows/build.yml.
 //   node tests/live.mjs <app folder> <hand.exe> <folder for the report>      with SNAPAPP_APP=snip
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { said, saves, scratch, home, wait, now, say, is, handRun, hand, find, start, quit, page, file } from './pc.mjs';
 
@@ -80,7 +80,9 @@ try {
   await hand('shot', path.join(said, 'screen-6-scrolling.png'));
   is(await app.until(`window.editor?.image && document.body.dataset.view === 'edit' && document.getElementById('toast-text').textContent.includes('left for free')`, 90000), `it opens by itself at the end, ${((Date.now() - began) / 1000).toFixed(1)} s after the shortcut`);
   await wait(900); await app.shot('page-4-long');
-  const last = () => app.run(`${STRIP} const i = performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.startsWith('https://snips.')).at(-1); return rows(i)`);
+  // The newest picture the app keeps, read by the app's own page.
+  const snips = path.join(home, 'Snips'), newest = (end) => readdirSync(snips).filter((one) => (end ? one.endsWith(end) : one.endsWith('.png') && !one.endsWith('-first.png'))).map((one) => [statSync(path.join(snips, one)).mtimeMs, one]).sort((a, b) => b[0] - a[0])[0]?.[1];
+  const last = (end) => app.run(`${STRIP} const i = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.startsWith('https://snips.')); return rows(new URL(${JSON.stringify(newest(end))}, i).href)`);
   let got = await last(); is(whole(got, 0, 59), `the whole page in one picture: ${tell(got)}`);
 
   // ---------- a part of it, the person's own wheel ----------
@@ -103,32 +105,31 @@ try {
   const list = path.join(scratch, 'Long list'); mkdirSync(list, { recursive: true });
   for (let i = 0; i < 120; i++) writeFileSync(path.join(list, `Invoice ${2000 + i}.txt`), 'one');
   writeFileSync(path.join(scratch, 'Long note.txt'), Array.from({ length: 140 }, (_, i) => `Line ${3000 + i}: what was agreed on call number ${i * 7}`).join('\r\n'));
-  const snips = path.join(home, 'Snips');
   for (const [title, command, args, first, last] of [['Long note', 'notepad.exe', [path.join(scratch, 'Long note.txt')], 'Line 3000', 'Line 3139'], ['Long list', 'explorer.exe', [list], 'Invoice 2000', 'Invoice 2119']]) {
     spawn(command, args, { detached: true, stdio: 'ignore' });
     for (let i = 0; i < 20 && !new RegExp(title).test(await hand('windows')); i++) await wait(700);
     await wait(1500); await hand('place', title, 60, 40, 880, 640); await wait(900);
     const before = new Set(readdirSync(snips)); began = Date.now();
-    await snipNow(); await hand('click', 500, 400); await wait(500); await press('^Scroll$', 'Button');
+    await snipNow(); await hand('click', 500, 400); await wait(700); await hand('shot', path.join(said, `screen-${title.replace(' ', '-')}.png`)); await press('^Scroll$', 'Button');
     let made; for (let i = 0; i < 120 && !made; i++) { await wait(500); made = readdirSync(snips).find((one) => !before.has(one) && one.endsWith('.png') && !one.endsWith('-first.png')); }
     is(made, `${title}: a picture after ${((Date.now() - began) / 1000).toFixed(1)} s`); await wait(1800);
     if (made) {
       copyFileSync(path.join(snips, made), path.join(said, `made-${title.replace(' ', '-')}.png`));
       if (!process.env.NO_READER) { // read back by the app itself: the first line, the last one, and how many of them are there
-        await app.run(`document.getElementById('text').click()`); await wait(3500); has = await clip(); const text = has.join(' '), all = new Set(text.match(new RegExp(`${first.split(' ')[0]} ?\\d{4}`, 'g')) ?? []);
+        await app.run(`document.getElementById('toast-text').textContent = ''; document.getElementById('text').click()`); await app.until(`document.getElementById('toast-text').textContent !== ''`, 60000); await wait(300); has = await clip(); const text = has.join(' '), all = new Set(text.match(new RegExp(`${first.split(' ')[0]} ?\\d{4}`, 'g')) ?? []);
         is(has[0] === 'text' && text.includes(first) && text.includes(last), `${title}: from ${first} to ${last}, ${all.size} different ones read`);
       }
     }
-    await hand('windows'); await app.run(`document.getElementById('home').click()`);
+    await app.run(`document.getElementById('home').click()`); await hand('place', title, 60, 40, 880, 640); await hand('click', 500, 400); await hand('keys', '%{F4}'); await wait(900);
   }
 
   // ---------- after the free ones: the first screens, and Pro ----------
   await app.run(`localStorage.setItem('snapapp-snip', JSON.stringify({ long: 3 }))`);
-  await hand('click', 420, 400); await hand('keys', '^{HOME}'); await wait(1200);
+  await hand('place', 'Long page', 40, 20, 900, 700); await hand('click', 420, 400); await hand('keys', '^{HOME}'); await wait(1200);
   await snipNow(); await hand('click', 420, 400); await wait(500); await press('^Scroll$', 'Button');
   is(await app.until(`!document.getElementById('offer').hidden && window.editor?.image`, 90000), 'the fourth longer picture shows its first screens and says so');
   await wait(900); await app.shot('page-5-offer');
-  got = await last(); is(whole(got, 0, 14) && got.seen.at(-1).row < 25, `which are whole: ${tell(got)}`);
+  got = await last('-first.png'); is(whole(got, 0, 14) && got.seen.at(-1).row < 25, `which are whole: ${tell(got)}`);
   await app.run(`document.getElementById('offer-pro').click()`);
   is(await app.until(`!document.getElementById('pro-price').hidden`), `Pro with its price: ${await app.run(`return document.getElementById('pro-price').textContent`)}`);
   await app.shot('page-6-pro'); app.close();

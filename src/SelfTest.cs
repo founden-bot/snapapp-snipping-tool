@@ -23,9 +23,9 @@ namespace SnapAppWindows
             Is("nor past the right one", Snipper.Place(new Rectangle(1880, 200, 40, 50), bar, screen, 10).X, 1510);
             Is("on a screen left of the first", Snipper.Place(new Rectangle(-1500, 100, 600, 300), bar, new Rectangle(-1920, 0, 1920, 1040), 10), new Point(-1400, 410));
 
-            Is("a notch of 100 in 900 can be four", Scroller.Next(1, 100, 900), 4);
+            Is("a notch of 100 in 900 can be two, then four", Scroller.Next(1, 100, 900) + ", " + Scroller.Next(2, 200, 900), "2, 4");
             Is("one that moves the whole part stays one", Scroller.Next(1, 900, 900), 1);
-            Is("never more than eight", Scroller.Next(1, 3, 900), 8);
+            Is("never more than eight", Scroller.Next(8, 24, 900), 8);
             Is("four that moved 480 of 900 stay four", Scroller.Next(4, 480, 900), 4);
 
             Is("Japanese has no spaces", Reader.Join(new[] { "今 日 は 晴 れ" }), "今日は晴れ");
@@ -38,7 +38,7 @@ namespace SnapAppWindows
             var all = Json.Read(File.ReadAllText(Path.Combine(Program.Folder, "web", "words.json")));
             foreach (var language in all) foreach (var key in ((System.Collections.Generic.Dictionary<string, object>)all["en"]).Keys) Is(language.Key + " has " + key, ((System.Collections.Generic.Dictionary<string, object>)language.Value).ContainsKey(key), true);
 
-            Joins(Is);
+            Joins(Is); Lists(Is);
             Is("newer", Updater.Newer("1.0.10", "1.0.9"), true); Is("not newer", Updater.Newer("1.0.9", "1.0.9"), false);
             // Signed with the release key for this app alone; the Steps Recorder's own test signature must not pass here.
             var sha = string.Concat(Enumerable.Repeat("ab", 32));
@@ -94,6 +94,35 @@ namespace SnapAppWindows
             }
             catch (Exception e) { Is("joining", e.ToString(), "no error"); }
             finally { try { Directory.Delete(folder, true); } catch (Exception) { } }
+        }
+
+        /// <summary>A list of files goes by three rows at a time, of which only a number is another, with one row lit under the pointer: every one of them is there, once.</summary>
+        private static void Lists(Action<string, object, object> Is)
+        {
+            const int width = 860, high = 640, head = 150, pitch = 28, count = 120, rows = count * pitch, view = high - head, pointer = 400; var file = Path.Combine(Path.GetTempPath(), "SnapApp-list-" + Guid.NewGuid().ToString("N") + ".png");
+            try
+            {
+                using (var page = new Bitmap(width, rows, System.Drawing.Imaging.PixelFormat.Format32bppRgb)) using (var font = new Font("Segoe UI", 12, GraphicsUnit.Pixel)) using (var stitch = new Stitch(20, 60_000_000, 30000)) using (var seen = new Canvas(width, high))
+                {
+                    using (var pen = Graphics.FromImage(page)) { pen.Clear(Color.White); for (int i = 0; i < count; i++) { pen.DrawRectangle(Pens.Gray, 30, i * pitch + 7, 10, 14); pen.DrawString("Invoice " + (2000 + i), font, Brushes.Black, 50, i * pitch + 6); pen.DrawString("12/25/2026 9:42 AM", font, Brushes.DimGray, 290, i * pitch + 6); pen.DrawString("Text Document", font, Brushes.DimGray, 440, i * pitch + 6); pen.DrawString("1 KB", font, Brushes.DimGray, 600, i * pitch + 6); } }
+                    bool all = true; int step = 1;
+                    for (int top = 0; ; )
+                    {
+                        using (var pen = Graphics.FromHdc(seen.Dc)) using (var lit = new SolidBrush(Color.FromArgb(40, 0, 117, 222)))
+                        {
+                            pen.Clear(Color.White); pen.DrawString("Name", font, Brushes.Black, 50, head - 24); pen.DrawImage(page, new Rectangle(0, head, width, view), new Rectangle(0, top, width, view), GraphicsUnit.Pixel);
+                            pen.FillRectangle(lit, new Rectangle(20, head + (top + pointer - head) / pitch * pitch - top, width - 60, pitch));
+                        }
+                        stitch.Add(seen, pointer); all = all && stitch.Placed;
+                        if (top == rows - view) break;
+                        top = Math.Min(top + 3 * pitch * step, rows - view); step = Math.Min(3, step + 1);
+                    }
+                    Is("every picture of a list finds its place", all, true); Is("and the list is whole", stitch.Finish(file, null, 0), rows + head);
+                    using (var made = Host.Load(file)) { int wrong = 0; for (int y = 0; y < rows; y += 2) for (int x = 52; x < 130; x++) if (Math.Abs(made.GetPixel(x, head + y).R - page.GetPixel(x, y).R) > 60) wrong++; Is("with every number in it", wrong, 0); }
+                }
+            }
+            catch (Exception e) { Is("joining a list", e.ToString(), "no error"); }
+            finally { try { File.Delete(file); } catch (Exception) { } }
         }
     }
 }

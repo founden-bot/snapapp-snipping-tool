@@ -15,7 +15,8 @@ namespace SnapAppWindows
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern IntPtr LoadLibrary(string path);
         [DllImport("snaplong", CallingConvention = CallingConvention.Cdecl)] private static extern IntPtr snap_new(int edge, long maxPixels, int maxRows, byte[] spill);
-        [DllImport("snaplong", CallingConvention = CallingConvention.Cdecl)] private static extern int snap_add(IntPtr handle, IntPtr rows, int width, int count);
+        [DllImport("snaplong", CallingConvention = CallingConvention.Cdecl)] private static extern int snap_add(IntPtr handle, IntPtr rows, int width, int count, int pointer);
+        [DllImport("snaplong", CallingConvention = CallingConvention.Cdecl)] private static extern int snap_placed(IntPtr handle);
         [DllImport("snaplong", CallingConvention = CallingConvention.Cdecl)] private static extern int snap_rows(IntPtr handle);
         [DllImport("snaplong", CallingConvention = CallingConvention.Cdecl)] private static extern int snap_finish(IntPtr handle, byte[] kept, byte[] whole, byte[] first, int rows);
         [DllImport("snaplong", CallingConvention = CallingConvention.Cdecl)] private static extern void snap_free(IntPtr handle);
@@ -34,7 +35,10 @@ namespace SnapAppWindows
         /// <param name="edge">How many columns on the right a scroll bar can cover.</param>
         public Stitch(int edge, long maxPixels, int maxRows) { handle = snap_new(edge, maxPixels, maxRows, Name(Aside(".rows"))); if (handle == IntPtr.Zero) throw new OutOfMemoryException(); }
 
-        public Came Add(Canvas picture) => (Came)snap_add(handle, picture.Bits, picture.Width, picture.Height);
+        /// <param name="pointer">The row of the picture the mouse pointer is on, -1 when it is elsewhere: what lights up under it is not the page.</param>
+        public Came Add(Canvas picture, int pointer = -1) => (Came)snap_add(handle, picture.Bits, picture.Width, picture.Height, pointer);
+        /// <summary>Whether the last picture found its place in the page.</summary>
+        public bool Placed => snap_placed(handle) != 0;
         public int Rows => snap_rows(handle);
         /// <summary>Writes the whole picture, and its first rows as a picture of their own when it is longer than they are. Answers its rows, 0 when it could not.</summary>
         public int Finish(string whole, string first, int rows) => snap_finish(handle, Name(Aside(".snap")), Name(whole), Name(Rows > rows ? first : null), rows);

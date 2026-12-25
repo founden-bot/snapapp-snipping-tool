@@ -15,7 +15,7 @@ namespace SnapAppWindows
     {
         /// <summary>As tall as the editor can still draw on, and as much as an ordinary PC keeps in memory with ease.</summary>
         private const int MostRows = 30000; private const long MostPixels = 60_000_000;
-        private const int Beat = 24, Rest = 130, Patience = 650, Tries = 3;
+        private const int Beat = 24, Rest = 130, Patience = 650, Tries = 3, Losses = 5;
 
         [StructLayout(LayoutKind.Sequential)] private struct MOUSEINPUT { public int dx, dy; public int data; public uint flags, time; public IntPtr extra; }
         [StructLayout(LayoutKind.Sequential)] private struct INPUT { public int type; public MOUSEINPUT mi; }
@@ -73,33 +73,44 @@ namespace SnapAppWindows
                     Thread.Sleep(180); // until the held screen has gone
                     now.Take(part.Location); stitch.Add(now); (now, last) = (last, now);
                     SetCursorPos(Hold.X, Hold.Y); Thread.Sleep(60); GetCursorPos(out var held);
-                    bool byHand = false, turned = false, lost = false; int notches = 1, quiet = 0, before = stitch.Rows, said = 0;
+                    bool byHand = false, turned = false, lost = false, asked = true; int notches = 1, quiet = 0, losses = 0, before = stitch.Rows, said = 0;
                     var calm = Stopwatch.StartNew();
+                    void Tell()
+                    {
+                        int rows = stitch.Rows; if (lost == (said < 0) && rows / 100 == said) return;
+                        said = lost ? -1 : rows / 100; Say(lost ? Words.Get("scrollBack") : Words.Get("scrolled", Screens(rows)), lost);
+                    }
                     while (!stop)
                     {
                         Thread.Sleep(Beat);
-                        now.Take(part.Location);
+                        now.Take(part.Location); GetCursorPos(out var at);
                         if (!now.Same(last))
                         {
-                            var came = stitch.Add(now); (now, last) = (last, now); calm.Restart();
+                            var came = stitch.Add(now, Row(at)); (now, last) = (last, now); calm.Restart(); asked = false;
                             if (came == Stitch.Came.Full || came == Stitch.Came.Failed) break;
                             if (came == Stitch.Came.Moved) { quiet = 0; lost = false; } else if (came == Stitch.Came.Lost) lost = true;
-                            int rows = stitch.Rows;
-                            if (lost != (said < 0) || rows / 100 != said) { said = lost ? -1 : rows / 100; Say(lost ? Words.Get("scrollBack") : Words.Get("scrolled", Screens(rows)), lost); }
+                            Tell();
                         }
-                        GetCursorPos(out var at);
                         if (!byHand && (Math.Abs(at.X - held.X) > 12 || Math.Abs(at.Y - held.Y) > 12)) { byHand = true; Say(Words.Get("scrollOn"), false); said = 0; }
                         if (byHand || calm.ElapsedMilliseconds < Rest) continue;
-                        // The page has come to rest: how far one notch of the wheel took it says how many the next turn can have.
-                        if (turned && calm.ElapsedMilliseconds < Patience && quiet > 0) continue;
+                        // The page has come to rest. A list jumps, and one picture of where it is now is all there is: that one is asked about
+                        // until it has a place, or there is none.
+                        for (int i = 0; i < 3 && !asked && !lost && !stitch.Placed; i++) lost = stitch.Add(last, Row(at)) == Stitch.Came.Lost;
+                        asked = true;
+                        // How far one notch of the wheel took it says how many the next turn can have.
+                        if (turned && !lost && calm.ElapsedMilliseconds < Patience && quiet > 0) continue;
                         int gained = stitch.Rows - before; before = stitch.Rows;
-                        if (turned && gained > 0) { notches = Next(notches, gained, part.Height); quiet = 0; }
-                        else if (turned && ++quiet > Tries) break; // nothing moves any more: the end
-                        if (lost) { Wheel(Math.Max(1, notches / 2)); notches = 1; lost = false; turned = false; calm.Restart(); continue; }
+                        if (turned && gained > 0) { notches = Next(notches, gained, part.Height); quiet = losses = 0; }
+                        else if (turned && !lost && ++quiet > Tries) break; // nothing moves any more: the end
+                        if (lost)
+                        {
+                            Tell(); if (++losses > Losses) break;
+                            Wheel(Math.Max(1, (notches + 1) / 2)); notches = 1; lost = turned = false; calm.Restart(); continue;
+                        }
                         Wheel(-notches); turned = true; calm.Restart();
                     }
                     // Whatever moved in the last moment belongs to it too.
-                    if (stop) { now.Take(part.Location); if (!now.Same(last)) stitch.Add(now); }
+                    if (stop) { now.Take(part.Location); GetCursorPos(out var at); if (!now.Same(last)) stitch.Add(now, Row(at)); }
                 }
                 finally { now.Dispose(); last.Dispose(); }
                 Say(Words.Get("joining"), false);
@@ -107,8 +118,9 @@ namespace SnapAppWindows
             }
         }
 
-        /// <summary>How many notches move the page by about half of the part, so that two pictures always share enough.</summary>
-        internal static int Next(int notches, int gained, int height) => Math.Max(1, Math.Min(8, (int)(height * 0.55 * notches / Math.Max(1, gained))));
+        /// <summary>How many notches move the page by about half of the part, so that two pictures always share enough. Never more than twice as many as the last time: one turn that was measured wrong must not send the page past what two pictures share.</summary>
+        internal static int Next(int notches, int gained, int height) => Math.Max(1, Math.Min(Math.Min(8, notches * 2), (int)(height * 0.55 * notches / Math.Max(1, gained))));
+        private int Row(Native.POINT at) => part.Contains(at.X, at.Y) ? at.Y - part.Y : -1;
         /// <summary>How many parts tall it is: 3.4.</summary>
         private string Screens(int rows) => ((double)rows / part.Height).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture);
         private void Say(string line, bool warn) { try { home.BeginInvoke(new Action(() => { if (!bar.IsDisposed) bar.Say(line, warn); })); } catch (InvalidOperationException) { } }
