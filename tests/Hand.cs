@@ -14,6 +14,7 @@ internal static class Hand
     [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int w, int h, uint how);
     [DllImport("user32.dll")] private static extern bool MoveWindow(IntPtr hwnd, int x, int y, int w, int h, bool paint);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int how);
 
@@ -111,7 +112,9 @@ internal static class Hand
                         break;
                     case "place": // place <window> x y w h
                         var p = Window(c[1]); if (p == null) { answer = "none"; break; }
-                        var h = new IntPtr(p.Current.NativeWindowHandle); ShowWindow(h, 9); MoveWindow(h, int.Parse(c[2]), int.Parse(c[3]), int.Parse(c[4]), int.Parse(c[5]), true); SetForegroundWindow(h); break;
+                        var h = new IntPtr(p.Current.NativeWindowHandle); ShowWindow(h, 9); MoveWindow(h, int.Parse(c[2]), int.Parse(c[3]), int.Parse(c[4]), int.Parse(c[5]), true); 
+                        // To the front of all others, which Windows does not let one program do for another by asking alone.
+                        SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x43); SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x43); SetForegroundWindow(h); break;
                     case "close": // close <window>, as its own cross does
                         var shut = Window(c[1]); if (shut == null) { answer = "none"; break; }
                         ((WindowPattern)shut.GetCurrentPattern(WindowPattern.Pattern)).Close(); break;

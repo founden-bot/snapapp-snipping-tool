@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { said, scratch, home, wait, now, say, is, handRun, hand, find, start, quit, page } from './pc.mjs';
+import { env, said, scratch, home, wait, now, say, is, handRun, hand, find, start, quit, page } from './pc.mjs';
 
 const shot = async (name) => { await wait(900); await hand('shot', path.join(said, `${name}.png`)); };
 const press = async (name) => { const at = await find('', name, 'Button', 12000); if (at) await hand('click', at.x, at.y); return Boolean(at); };
@@ -41,6 +41,11 @@ try {
   await wait(3000); await hand('keys', '%+s'); await wait(1000); await hand('drag', 4, 44, 1898, 1066); await wait(400); await shot('5-picked-to-scroll');
   is(await press('^Scroll$'), 'Scroll'); await wait(1500); await hand('shot', path.join(said, '6-scrolling.png'));
   is(await tool.until(`document.getElementById('toast-text').textContent.includes('left for free') || !document.getElementById('offer').hidden`, 60000), 'the whole thread');
+  // Once more as everyone has it, with the app's own bar kept out of the picture.
+  tool.close(); await quit(); delete env.SNAPAPP_SNIP_SHOW_BAR; await start(); tool = await page(); await tool.until(`document.body.dataset.view === 'home'`);
+  await hand('place', example, ...full); await wait(900); await hand('move', 60, 600); for (let i = 0; i < 6; i++) { await hand('wheel', 8); await wait(80); } await wait(900);
+  await hand('keys', '%+s'); await wait(1000); await hand('drag', 4, 44, 1898, 1066); await wait(400); is(await press('^Scroll$'), 'Scroll');
+  is(await tool.until(`document.getElementById('toast-text').textContent.includes('left for free')`, 60000), 'the whole thread, without the bar');
   await hand('place', app, ...full); await wait(9000); await shot('7-long');
   const snips = path.join(home, 'Snips'), made = readdirSync(snips).filter((one) => one.endsWith('.png') && !one.endsWith('-first.png')).sort().at(-1); copyFileSync(path.join(snips, made), path.join(said, 'long.png'));
   tool.close(); await quit();

@@ -26,8 +26,31 @@ namespace SnapAppWindows
             foreach (var part in Parts(picture, Math.Min(2400, most)))
                 using (var clear = Clear(picture, part, most))
                 using (var soft = Soft(clear))
-                    lines.AddRange((await engine.RecognizeAsync(soft)).Lines.Select(l => l.Text));
+                    lines.AddRange(Whole((await engine.RecognizeAsync(soft)).Lines.Select(l => (l.Text, Around(l))).ToList()));
             return Join(lines);
+        }
+
+        private static RectangleF Around(OcrLine line) => line.Words.Select(w => new RectangleF((float)w.BoundingRect.X, (float)w.BoundingRect.Y, (float)w.BoundingRect.Width, (float)w.BoundingRect.Height)).Aggregate(RectangleF.Union);
+
+        /// <summary>
+        /// Rows that all begin with the same word look like columns to Windows: it reads that word a hundred times and then all the
+        /// rest. Pieces that stand on one row with no more than a space between them are one line again, where its first piece came.
+        /// </summary>
+        internal static List<string> Whole(List<(string Text, RectangleF At)> pieces)
+        {
+            int count = pieces.Count; int[] after = Enumerable.Repeat(-1, count).ToArray(), before = Enumerable.Repeat(-1, count).ToArray();
+            float Gap(int a, int b)
+            {
+                RectangleF one = pieces[a].At, two = pieces[b].At; float tall = Math.Max(one.Height, two.Height), gap = two.Left - one.Right;
+                float shared = Math.Min(one.Bottom, two.Bottom) - Math.Max(one.Top, two.Top);
+                return a != b && gap > -tall / 4 && gap < tall && two.Left > one.Left && shared >= Math.Min(one.Height, two.Height) * 0.6f ? gap : float.MaxValue;
+            }
+            var near = new List<(float Gap, int A, int B)>();
+            for (int a = 0; a < count; a++) for (int b = 0; b < count; b++) { float gap = Gap(a, b); if (gap < float.MaxValue) near.Add((gap, a, b)); }
+            foreach (var (_, a, b) in near.OrderBy(n => n.Gap)) if (after[a] < 0 && before[b] < 0) { after[a] = b; before[b] = a; }
+            var lines = new List<(int First, string Text)>();
+            for (int i = 0; i < count; i++) if (before[i] < 0) { int first = i; var text = pieces[i].Text; for (int n = after[i]; n >= 0; n = after[n]) { text += " " + pieces[n].Text; first = Math.Min(first, n); } lines.Add((first, text)); }
+            return lines.OrderBy(l => l.First).Select(l => l.Text).ToList();
         }
 
         internal static string Join(IEnumerable<string> lines) => string.Join(Environment.NewLine, lines.Select(l => tight.Replace(l, "").Trim()).Where(l => l != ""));

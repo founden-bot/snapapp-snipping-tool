@@ -30,6 +30,9 @@ namespace SnapAppWindows
 
             Is("Japanese has no spaces", Reader.Join(new[] { "今 日 は 晴 れ" }), "今日は晴れ");
             Is("Latin keeps them", Reader.Join(new[] { "Room 12 B", " ", "Total 45" }), "Room 12 B" + Environment.NewLine + "Total 45");
+            string Pieces(params (string, RectangleF)[] all) => string.Join("|", Reader.Whole(all.ToList()));
+            Is("rows read as columns are rows again", Pieces(("Line", new RectangleF(10, 10, 40, 16)), ("Line", new RectangleF(10, 34, 40, 16)), ("3000: agreed", new RectangleF(57, 11, 90, 15)), ("3001: open", new RectangleF(57, 35, 80, 15))), "Line 3000: agreed|Line 3001: open");
+            Is("columns stay columns", Pieces(("Home", new RectangleF(10, 10, 40, 16)), ("Desktop", new RectangleF(10, 34, 60, 16)), ("Invoice 1", new RectangleF(200, 11, 70, 15)), ("Invoice 2", new RectangleF(200, 35, 70, 15))), "Home|Desktop|Invoice 1|Invoice 2");
             Is("so does Latin beside Chinese", Reader.Join(new[] { "价 格 45 USD" }), "价格 45 USD");
 
             var have = new[] { "en", "de", "pt_BR", "pt_PT", "zh_CN", "zh_TW", "no" }.ToList();
