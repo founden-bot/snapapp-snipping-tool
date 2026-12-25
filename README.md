@@ -32,3 +32,10 @@ Your pictures stay on your PC. The app asks snapapp.im for a newer version once 
 `src/` is a small .NET Framework 4.8 program, `web/` the page it shows in WebView2 (both are part of Windows), and `native/out/` holds the part that joins the pictures. Every build is used by a real mouse on Windows Server 2025 (x64) and Windows 11 (Arm): `tests/live.mjs`.
 
 SnapApp is made by O-mega Enterprise, Inc. Questions: hello@snapapp.im
+
+
+## IT Security & Regulated Teams (Compliance, HR, Legal, Finance, Healthcare)
+
+- **Compliance & Regulated Teams Redaction Hub:** [snapapp.im/compliance-screenshots](https://snapapp.im/compliance-screenshots?utm_source=github&utm_medium=readme&utm_campaign=win-compliance)
+- **IT Security Architecture & 1-Click Vendor Review PDF:** [snapapp.im/security](https://snapapp.im/security?utm_source=github&utm_medium=readme&utm_campaign=win-compliance)
+- **Local PDF/PNG Leak Scanner CLI:** [founden-bot/snapapp/tools/redaction-leak-check](https://github.com/founden-bot/snapapp/tree/main/tools/redaction-leak-check)
