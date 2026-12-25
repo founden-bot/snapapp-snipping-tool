@@ -4,6 +4,13 @@ Snip any part of your screen, scroll down a whole page into one picture, copy th
 
 **[Download the newest version](https://github.com/founden-bot/snapapp-snipping-tool/releases/latest)** · [About the app](https://snapapp.im/snipping-tool-windows)
 
+With Scoop:
+
+```powershell
+scoop bucket add snapapp https://github.com/founden-bot/snapapp-steps-recorder
+scoop install snapapp/snapapp-snipping-tool
+```
+
 Windows may say that it protected your PC, as it does with a program it has not seen often. Choose More info, then Run anyway. Each release lists the SHA-256 of its installer.
 
 ## What it does
