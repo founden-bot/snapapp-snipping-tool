@@ -11,4 +11,12 @@
   const words = 'room lamp paper blue seven garden coffee window street paint corner river table music letter winter bread glass'.split(' ');
   let seed = 11; const dice = (n) => (seed = (seed * 48271) % 2147483647) % n;
   for (let i = 0; i < 60; i++) { const p = document.createElement('p'); p.style.setProperty('--n', i * 4); p.textContent = `Order ${1000 + i}: ` + Array.from({ length: 7 + dice(9) }, () => words[dice(words.length)]).join(' '); document.body.append(p); }
+  // As "#plays": a header that never stands still and a film in the fourth row, as pages have them.
+  if (location.hash === '#plays') {
+    document.title = 'Moving page';
+    const spin = document.createElement('i'), film = document.createElement('canvas'), g = film.getContext('2d'); let n = 0;
+    spin.style.cssText = 'margin-left:auto;width:18px;height:18px;border:3px solid #fff;border-top-color:#0075de;border-radius:50%'; document.querySelector('header').append(spin);
+    film.width = 160; film.height = 80; film.style.cssText = 'position:absolute;right:20px;top:10px'; document.querySelectorAll('p')[3].append(film);
+    (function next() { spin.style.transform = `rotate(${n * 7}deg)`; for (let x = 0; x < 8; x++) { g.fillStyle = `hsl(${n * 5 + x * 40} 70% 50%)`; g.fillRect(x * 20, 0, 20, 80); } n++; requestAnimationFrame(next); })();
+  }
 </script></html>

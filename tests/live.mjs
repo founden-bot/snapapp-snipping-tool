@@ -128,6 +128,17 @@ try {
     await app.run(`document.getElementById('home').click()`); await hand('close', title); await wait(1200);
   }
 
+  // ---------- a page that never stands still: something in its header turns all the time ----------
+  await app.run(`localStorage.setItem('snapapp-snip', JSON.stringify({ long: 0 }))`);
+  spawn(edge, [`--user-data-dir=${path.join(scratch, 'edge')}`, '--new-window', `file:///${path.resolve('tests/long.html').replaceAll('\\', '/')}#plays`], { detached: true, stdio: 'ignore' });
+  for (let i = 0; i < 20 && !/Moving page/.test(await hand('windows')); i++) await wait(700);
+  await wait(1500); await hand('place', 'Moving page', 40, 20, 900, 700); await wait(900);
+  await app.run(`document.getElementById('toast-text').textContent = ''`); began = Date.now();
+  await snipNow(); await hand('click', 420, 400); await wait(600); await press('^Scroll$', 'Button');
+  is(await app.until(`document.body.dataset.view === 'edit' && document.getElementById('toast-text').textContent.includes('left for free')`, 90000), `a page that never stands still ends by itself, ${((Date.now() - began) / 1000).toFixed(1)} s after the shortcut`);
+  await wait(900); got = await last(); is(whole(got, 0, 59), `and is whole: ${tell(got)}`); copyFileSync(path.join(snips, newest()), path.join(said, 'made-Moving-page.png'));
+  await app.run(`document.getElementById('home').click()`); await hand('close', 'Moving page'); await wait(1200);
+
   // ---------- after the free ones: the first screens, and Pro ----------
   await app.run(`localStorage.setItem('snapapp-snip', JSON.stringify({ long: 3 }))`);
   await top();

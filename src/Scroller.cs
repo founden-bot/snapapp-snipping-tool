@@ -15,7 +15,7 @@ namespace SnapAppWindows
     {
         /// <summary>As tall as the editor can still draw on, and as much as an ordinary PC keeps in memory with ease.</summary>
         private const int MostRows = 30000; private const long MostPixels = 60_000_000;
-        private const int Beat = 24, Rest = 130, Patience = 650, Tries = 3, Losses = 5;
+        private const int Beat = 24, Rest = 130, Patience = 650, Longest = 1000, Tries = 2, Asks = 3, Losses = 5;
 
         [StructLayout(LayoutKind.Sequential)] private struct MOUSEINPUT { public int dx, dy; public int data; public uint flags, time; public IntPtr extra; }
         [StructLayout(LayoutKind.Sequential)] private struct INPUT { public int type; public MOUSEINPUT mi; }
@@ -74,46 +74,57 @@ namespace SnapAppWindows
                 {
                     Thread.Sleep(180); // until the held screen has gone
                     now.Take(part.Location); stitch.Add(now); (now, last) = (last, now);
-                    SetCursorPos(Hold.X, Hold.Y); Thread.Sleep(60); GetCursorPos(out var held);
-                    bool byHand = false, turned = false, lost = false, asked = true; int notches = 1, most = 8, quiet = 0, losses = 0, before = stitch.Rows, said = 0;
-                    var calm = Stopwatch.StartNew();
+                    SetCursorPos(Hold.X, Hold.Y); Thread.Sleep(60); GetCursorPos(out var held); var at = held;
+                    bool byHand = false, turned = false, lost = false, fresh = false, answered = true, between = false; int notches = 1, most = 8, quiet = 0, losses = 0, before = stitch.Rows, said = 0;
+                    Stopwatch calm = Stopwatch.StartNew(), since = Stopwatch.StartNew();
                     void Tell()
                     {
                         int rows = stitch.Rows; if (lost == (said < 0) && rows / 100 == said) return;
                         said = lost ? -1 : rows / 100; Say(lost ? Words.Get("scrollBack") : Words.Get("scrolled", Screens(rows)), lost);
                     }
+                    void Look()
+                    {
+                        Thread.Sleep(Beat); now.Take(part.Location); GetCursorPos(out at);
+                        if (!now.Same(last)) { (now, last) = (last, now); calm.Restart(); fresh = answered = true; }
+                    }
+                    bool Join() // false when the picture can take no more
+                    {
+                        var came = stitch.Add(last, Row(at)); fresh = false;
+                        if (came == Stitch.Came.Full || came == Stitch.Came.Failed) return false;
+                        if (came == Stitch.Came.Moved) { quiet = 0; lost = false; } else if (came == Stitch.Came.Lost) lost = true;
+                        Tell(); return true;
+                    }
+                    void Turn(int by) { Wheel(by); turned = by < 0; answered = lost = false; calm.Restart(); since.Restart(); }
+                    // Still, or something in it plays and never will be.
+                    bool Rested() => calm.ElapsedMilliseconds >= Rest || since.ElapsedMilliseconds >= Longest;
                     while (!stop)
                     {
-                        Thread.Sleep(Beat);
-                        now.Take(part.Location); GetCursorPos(out var at);
-                        if (!now.Same(last))
-                        {
-                            var came = stitch.Add(now, Row(at)); (now, last) = (last, now); calm.Restart(); asked = false;
-                            if (came == Stitch.Came.Full || came == Stitch.Came.Failed) break;
-                            if (came == Stitch.Came.Moved) { quiet = 0; lost = false; } else if (came == Stitch.Came.Lost) lost = true;
-                            Tell();
-                        }
+                        Look();
                         if (!byHand && (Math.Abs(at.X - held.X) > 12 || Math.Abs(at.Y - held.Y) > 12)) { byHand = true; Say(Words.Get("scrollOn"), false); said = 0; }
-                        if (byHand || calm.ElapsedMilliseconds < Rest) continue;
-                        // The page has come to rest. A list jumps, and one picture of where it is now is all there is: that one is asked about
-                        // until it has a place, or there is none.
-                        for (int i = 0; i < 3 && !asked && !lost && !stitch.Placed; i++) lost = stitch.Add(last, Row(at)) == Stitch.Came.Lost;
-                        asked = true;
+                        // On the move a window can be caught half painted, one line in it twice and another not at all, so a page this turns
+                        // itself is joined where it stands still. The pictures in between count when a person turns the wheel, whose page may
+                        // never stand still, and where a single notch goes further than two pictures share.
+                        if (fresh && (byHand || between) && !Join()) break;
+                        if (byHand || !Rested()) continue;
+                        if (fresh && !Join()) break;
+                        // One picture of where it is now is all there is: that one is asked about until it has a place, or there is none.
+                        for (int i = 0; i < Asks && !lost && !stitch.Placed; i++) lost = stitch.Add(last, Row(at)) == Stitch.Came.Lost;
+                        // A slow program gets its time to answer the wheel, before another turn of it adds up with this one.
+                        if (!lost && since.ElapsedMilliseconds < Patience && (turned ? stitch.Rows == before : !answered)) continue;
                         // How far one notch of the wheel took it says how many the next turn can have.
-                        if (turned && !lost && calm.ElapsedMilliseconds < Patience && quiet > 0) continue;
                         int gained = stitch.Rows - before; before = stitch.Rows;
                         if (turned && gained > 0) { notches = Math.Min(most, Next(notches, gained, part.Height)); quiet = losses = 0; }
                         else if (turned && !lost && ++quiet > Tries) break; // nothing moves any more: the end
                         if (lost)
                         {
                             Tell(); if (++losses > Losses) { Cut = true; break; }
-                            if (turned) most = Math.Max(1, notches - 1); // that many was too far, here
-                            Wheel(Math.Max(1, (notches + 1) / 2)); notches = 1; lost = turned = false; calm.Restart(); continue;
+                            if (turned) { between |= notches == 1; most = Math.Max(1, notches - 1); } // that many was too far, here
+                            Turn(Math.Max(1, (notches + 1) / 2)); notches = 1; continue;
                         }
-                        Wheel(-notches); turned = true; calm.Restart();
+                        Turn(-notches);
                     }
                     // Whatever moved in the last moment belongs to it too.
-                    if (stop) { now.Take(part.Location); GetCursorPos(out var at); if (!now.Same(last)) stitch.Add(now, Row(at)); }
+                    if (stop) { since.Restart(); do Look(); while (!Rested()); if (fresh) stitch.Add(last, Row(at)); }
                 }
                 finally { now.Dispose(); last.Dispose(); }
                 Say(Words.Get("joining"), false);
