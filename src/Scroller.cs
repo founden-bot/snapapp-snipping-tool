@@ -75,7 +75,7 @@ namespace SnapAppWindows
                     Thread.Sleep(180); // until the held screen has gone
                     now.Take(part.Location); stitch.Add(now); (now, last) = (last, now);
                     SetCursorPos(Hold.X, Hold.Y); Thread.Sleep(60); GetCursorPos(out var held);
-                    bool byHand = false, turned = false, lost = false, asked = true; int notches = 1, quiet = 0, losses = 0, before = stitch.Rows, said = 0;
+                    bool byHand = false, turned = false, lost = false, asked = true; int notches = 1, most = 8, quiet = 0, losses = 0, before = stitch.Rows, said = 0;
                     var calm = Stopwatch.StartNew();
                     void Tell()
                     {
@@ -102,11 +102,12 @@ namespace SnapAppWindows
                         // How far one notch of the wheel took it says how many the next turn can have.
                         if (turned && !lost && calm.ElapsedMilliseconds < Patience && quiet > 0) continue;
                         int gained = stitch.Rows - before; before = stitch.Rows;
-                        if (turned && gained > 0) { notches = Next(notches, gained, part.Height); quiet = losses = 0; }
+                        if (turned && gained > 0) { notches = Math.Min(most, Next(notches, gained, part.Height)); quiet = losses = 0; }
                         else if (turned && !lost && ++quiet > Tries) break; // nothing moves any more: the end
                         if (lost)
                         {
                             Tell(); if (++losses > Losses) { Cut = true; break; }
+                            if (turned) most = Math.Max(1, notches - 1); // that many was too far, here
                             Wheel(Math.Max(1, (notches + 1) / 2)); notches = 1; lost = turned = false; calm.Restart(); continue;
                         }
                         Wheel(-notches); turned = true; calm.Restart();

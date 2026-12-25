@@ -75,6 +75,8 @@ jobs:
         shell: pwsh
         run: |
           foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          # The test machine offers to install Linux every minute, in a window over everything: its starter does nothing here.
+          $wsl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'; New-Item $wsl -Force | Out-Null; Set-ItemProperty $wsl Debugger 'C:\Windows\System32\rundll32.exe'
           foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
           $ocr = Get-ChildItem C:\Windows\OCR -ErrorAction Ignore; "text recognition: $($ocr.Name -join ', ')"; if (-not $ocr) { $env:NO_READER = '1' }
           $p = Start-Process node -ArgumentList 'tests/live.mjs','app','hand/hand.exe','said' -PassThru -NoNewWindow
@@ -97,6 +99,8 @@ jobs:
         env: { SNAPAPP_SNIP_SHOW_BAR: "1" }
         run: |
           foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          # The test machine offers to install Linux every minute, in a window over everything: its starter does nothing here.
+          $wsl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'; New-Item $wsl -Force | Out-Null; Set-ItemProperty $wsl Debugger 'C:\Windows\System32\rundll32.exe'
           foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager -Force -ErrorAction Ignore; Start-Sleep 1 }
           $p = Start-Process node -ArgumentList 'tests/pictures.mjs','app','hand/hand.exe','pictures' -PassThru -NoNewWindow
           if (-not $p.WaitForExit(300000)) { $p.Kill(); 'took too long'; exit 1 }
