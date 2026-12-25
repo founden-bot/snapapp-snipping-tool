@@ -4,6 +4,8 @@ Snip any part of your screen, scroll down a whole page into one picture, copy th
 
 **[Download the newest version](https://github.com/founden-bot/snapapp-snipping-tool/releases/latest)** · [About the app](https://snapapp.im/snipping-tool-windows)
 
+Windows may say that it protected your PC, as it does with a program it has not seen often. Choose More info, then Run anyway. Each release lists the SHA-256 of its installer.
+
 ## What it does
 
 - **Snip**: press Alt+Shift+S (or Print Screen, or another shortcut) in any program. Drag over a part of the screen, or click a window.
@@ -16,7 +18,7 @@ Everything is free, scrolling pictures up to three screens tall included, and yo
 
 ## Privacy
 
-Your pictures stay on your PC. The app asks snapapp.im for a newer version once a day, for the price when it shows Pro, and for your licence after you press Get Pro. It never sends a picture, a text or a name of a file or a program.
+Your pictures stay on your PC. The app asks snapapp.im for a newer version once a day, for the price when it shows Pro, and for your license after you press Get Pro. It never sends a picture, a text or a name of a file or a program.
 
 ## How it is made
 

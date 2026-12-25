@@ -89,6 +89,7 @@ async function edit(address) {
   try { await editor.load(await (await read(address)).blob()); } catch (error) { console.error(error); toast(t('fileFailed')); return; }
   // What was drawn on its first screens stays when the whole picture takes their place.
   if (drawn) { const state = editor.getState(); editor.setState({ ...drawn, width: state.width, height: state.height, crop: null }); drawn = null; }
+  opened = null; wide = editor.stage.clientWidth;
   tall();
 }
 let shownBefore = null;
@@ -96,12 +97,25 @@ let shownBefore = null;
 /** A tall picture opens at its top, as wide as it is, instead of whole and too small to read. */
 function tall() {
   const stage = editor.stage, r = editor.shown();
-  if (r.h / r.w < 1.6 || r.h <= stage.clientHeight) return;
+  if (r.h / r.w < 1.6 || r.h <= stage.clientHeight) return false;
   const scale = Math.min(1, (stage.clientWidth - 56) / r.w);
   editor.view = { scale, x: (stage.clientWidth - r.w * scale) / 2 - r.x * scale, y: 20 - r.y * scale };
   editor.fitted = false;
   editor.bound();
+  opened = { ...editor.view };
+  return true;
 }
+// In a window of another size it opens again, or, once the person moved or zoomed it, keeps its middle in the middle.
+let opened = null, wide = 0;
+addEventListener('resize', () => {
+  const now = editor?.image ? editor.stage.clientWidth : 0;
+  if (now && !editor.fitted) {
+    const at = editor.view;
+    if (opened && ['x', 'y', 'scale'].every((one) => opened[one] === at[one])) tall() || editor.fit();
+    else { at.x += (now - wide) / 2; editor.bound(); }
+  }
+  if (now) wide = now;
+});
 
 function give(blob, name) {
   const a = document.createElement('a');
