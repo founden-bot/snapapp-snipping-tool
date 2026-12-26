@@ -54,6 +54,7 @@ internal static class Hand
                 switch (c[0])
                 {
                     case "click": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(2, 4); break;
+                    case "dash": SetCursorPos(int.Parse(c[1]), int.Parse(c[2])); Mouse(1, 2, 4); break; // no pause before the click
                     case "right": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(8, 16); break;
                     case "double": Go(int.Parse(c[1]), int.Parse(c[2])); Mouse(2, 4, 2, 4); break;
                     case "display": // display <w> <h>
@@ -84,7 +85,7 @@ internal static class Hand
                             catch (Exception e) { held = "error " + e.Message; }
                         });
                         look.SetApartmentState(ApartmentState.STA); look.Start(); look.Join(); answer = held; break;
-                    case "keys": SendKeys.SendWait(c[1]); break;
+                    case "keys": SendKeys.SendWait(Regex.Unescape(c[1])); break; // other alphabets come as \uXXXX
                     case "find": // find <ms> <window> <name> [type]
                         var until = DateTime.Now.AddMilliseconds(int.Parse(c[1])); answer = "none";
                         while (DateTime.Now < until && answer == "none")

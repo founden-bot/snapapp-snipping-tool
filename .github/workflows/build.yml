@@ -6,7 +6,7 @@ on:
     inputs:
       os: { description: "Which machines use it", default: '["windows-2025", "windows-11-arm"]' }
       pictures: { description: "Take the listings' pictures too", type: boolean, default: false }
-      language: { description: "The language of those pictures (en-US or ja-JP)", default: 'en-US' }
+      language: { description: "The language of those pictures (en-US, ja-JP or zh-TW)", default: 'en-US' }
 permissions:
   contents: write
 env:

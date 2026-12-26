@@ -1,3 +1,14 @@
+// ../annotate/src/language.ts
+function pickLanguage(wanted, speaks) {
+  const tag = (wanted || "").replace("_", "-").toLowerCase();
+  if (/^zh/.test(tag)) return /hant|tw|hk|mo/.test(tag) ? "zh-Hant" : "zh-Hans";
+  if (tag === "pt-br") return "pt-BR";
+  const base = tag.split("-")[0];
+  if (base === "no" || base === "nn") return "nb";
+  if (base === "iw") return "he";
+  return speaks(base) ? base : "en";
+}
+
 // ../annotate/src/i18n.ts
 var KEYS = ["select", "arrow", "line", "box", "ellipse", "pen", "highlight", "text", "step", "redact", "spotlight", "crop", "undo", "redo", "remove", "duplicate", "done", "cancel", "color", "size", "solid", "mosaic", "blur", "filled", "zoomIn", "zoomOut", "fit", "picture", "rotate", "flip", "saveError", "openError"];
 var ROWS = {
@@ -27,15 +38,7 @@ var ROWS = {
   "zh-Hant": "\u9078\u53D6|\u7BAD\u982D|\u7DDA\u689D|\u65B9\u6846|\u6A62\u5713\u5F62|\u756B\u7B46|\u87A2\u5149\u7B46|\u6587\u5B57|\u6B65\u9A5F\u7DE8\u865F|\u906E\u84CB|\u805A\u5149\u71C8|\u88C1\u5207|\u9084\u539F|\u91CD\u505A|\u522A\u9664|\u88FD\u4F5C\u8907\u672C|\u5B8C\u6210|\u53D6\u6D88|\u984F\u8272|\u5927\u5C0F|\u7D14\u8272|\u99AC\u8CFD\u514B|\u6A21\u7CCA|\u586B\u6EFF|\u653E\u5927|\u7E2E\u5C0F|\u7B26\u5408\u8996\u7A97|\u8981\u6A19\u8A3B\u7684\u5716\u7247|\u65CB\u8F49|\u6C34\u5E73\u7FFB\u8F49|\u5716\u7247\u672A\u80FD\u5132\u5B58\uFF0C\u8ACB\u91CD\u8A66\u3002|\u7121\u6CD5\u958B\u555F\u9019\u5F35\u5716\u7247\u3002"
 };
 var languages = Object.keys(ROWS);
-function resolveLanguage(wanted) {
-  const tag = (wanted || "").replace("_", "-").toLowerCase();
-  if (/^zh/.test(tag)) return /hant|tw|hk|mo/.test(tag) ? "zh-Hant" : "zh-Hans";
-  if (tag === "pt-br") return "pt-BR";
-  const base = tag.split("-")[0];
-  if (base === "no" || base === "nn") return "nb";
-  if (base === "iw") return "he";
-  return base in ROWS ? base : "en";
-}
+var resolveLanguage = (wanted) => pickLanguage(wanted, (language) => language in ROWS);
 var isRtl = (language) => language === "ar" || language === "he";
 function stringsFor(language, own) {
   const words = ROWS[language].split("|");
