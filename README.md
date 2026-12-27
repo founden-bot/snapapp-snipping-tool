@@ -4,6 +4,12 @@ Snip any part of your screen, scroll down a whole page into one picture, copy th
 
 **[Download the newest version](https://github.com/founden-bot/snapapp-snipping-tool/releases/latest)** · [About the app](https://snapapp.im/snipping-tool-windows)
 
+With [Chocolatey](https://community.chocolatey.org/packages/snapapp-snipping-tool), for one PC or many:
+
+```powershell
+choco install snapapp-snipping-tool
+```
+
 With Scoop:
 
 ```powershell
