@@ -1,5 +1,5 @@
 name: installers
-# Packages one finished build in several ways, to see which way virus scanners read wrongly. Results go on the prerelease trial-<run>.
+# Packages one finished build as a Windows Installer file (MSI), to see what virus scanners make of it. On the prerelease trial-<run>.
 on:
   workflow_dispatch:
     inputs:
@@ -9,40 +9,33 @@ env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TAG
 jobs:
   package:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - shell: pwsh
         run: |
-          gh release download "${{ inputs.from }}" -p kit.zip; 7z x -bso0 kit.zip -okit; New-Item out -ItemType Directory -Force | Out-Null; Move-Item kit/app out/app
-          $i6 = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"; if (-not (Test-Path $i6)) { choco install innosetup -y --no-progress | Select-Object -Last 2 }
-          "on the machine: $((Get-Item $i6).VersionInfo.ProductVersion)"
-          gh release download is-6_7_4 -R jrsoftware/issrc -p innosetup-6.7.4.exe; gh release download is-7_1_1 -R jrsoftware/issrc -p innosetup-7.1.1-x64.exe
-          Start-Process ./innosetup-6.7.4.exe -ArgumentList '/VERYSILENT','/CURRENTUSER','/PORTABLE=1',"/DIR=$PWD\inno674" -Wait
-          Start-Process ./innosetup-7.1.1-x64.exe -ArgumentList '/VERYSILENT','/CURRENTUSER','/PORTABLE=1',"/DIR=$PWD\inno711" -Wait
-          $n6 = "$PWD\inno674\ISCC.exe"; $n7 = "$PWD\inno711\ISCC.exe"; Test-Path $n6; Test-Path $n7
+          gh release download "${{ inputs.from }}" -p kit.zip; 7z x -bso0 kit.zip -okit
+          dotnet tool install --global wix --version 5.0.2 | Select-Object -Last 1
+          @'
+          <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+            <Package Name="SnapApp Snipping Tool" Manufacturer="O-mega Enterprise, Inc." Version="1.0.0" UpgradeCode="8C2D7A41-3E96-4B1F-A5D8-534E4150534D" Scope="perUser" Compressed="yes">
+              <SummaryInformation Description="SnapApp Snipping Tool" />
+              <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+              <MediaTemplate EmbedCab="yes" />
+              <Icon Id="icon.ico" SourceFile="assets\icon.ico" />
+              <Property Id="ARPPRODUCTICON" Value="icon.ico" />
+              <StandardDirectory Id="LocalAppDataFolder"><Directory Id="Programs" Name="Programs"><Directory Id="INSTALLFOLDER" Name="SnapApp Snipping Tool" /></Directory></StandardDirectory>
+              <StandardDirectory Id="ProgramMenuFolder" />
+              <ComponentGroup Id="App" Directory="INSTALLFOLDER"><Files Include="kit\app\**" /></ComponentGroup>
+              <Component Id="Start" Directory="ProgramMenuFolder"><Shortcut Id="Menu" Name="SnapApp Snipping Tool" Target="[INSTALLFOLDER]SnapApp Snipping Tool.exe" WorkingDirectory="INSTALLFOLDER" Icon="icon.ico" /><RegistryValue Root="HKCU" Key="Software\SnapApp Snipping Tool" Name="menu" Type="integer" Value="1" KeyPath="yes" /></Component>
+              <Feature Id="Main"><ComponentGroupRef Id="App" /><ComponentRef Id="Start" /></Feature>
+            </Package>
+          </Wix>
+          '@ | Set-Content snip.wxs -Encoding utf8
           New-Item trial -ItemType Directory | Out-Null
-          $src = Get-Content installer/snip.iss -Raw
-          function Pack($name, $cc, $text) {
-            Set-Content installer/trial.iss ($text -replace 'OutputBaseFilename=.*', "OutputBaseFilename=$name") -Encoding utf8BOM
-            & $cc /Q "/DAppVersion=1.0.0" installer/trial.iss; "$name ended $LASTEXITCODE"
-            if (Test-Path "out/$name.exe") { Move-Item "out/$name.exe" trial/ }
-          }
-          $open = $src -replace 'Compression=lzma2/max','Compression=lzma2/normal' -replace 'SolidCompression=yes','SolidCompression=no'
-          $zip = $src -replace 'Compression=lzma2/max','Compression=zip' -replace 'SolidCompression=yes','SolidCompression=no'
-          $none = $src -replace 'Compression=lzma2/max','Compression=none' -replace 'SolidCompression=yes','SolidCompression=no'
-          $full = $src -replace '(?m)^VersionInfoProductName=.*$', "VersionInfoProductName=SnapApp Snipping Tool`r`nVersionInfoProductVersion=1.0.0`r`nVersionInfoDescription=SnapApp Snipping Tool Setup`r`nVersionInfoCopyright=Copyright 2026 O-mega Enterprise, Inc.`r`nVersionInfoOriginalFileName=SnapApp-Snipping-Tool-Setup-1.0.0.exe"
-          Pack 'a-as-shipped' $i6 $src
-          Pack 'b-not-solid' $i6 $open
-          Pack 'c-zip' $i6 $zip
-          Pack 'd-uncompressed' $i6 $none
-          Pack 'e-inno674' $n6 $src
-          Pack 'f-inno711-32' $n7 $src
-          Pack 'g-inno711-64' $n7 ($src -replace '(?m)^PrivilegesRequired=lowest', "PrivilegesRequired=lowest`r`nSetupArchitecture=x64")
-          Pack 'h-inno674-uncompressed-named' $n6 ($full -replace 'Compression=lzma2/max','Compression=none' -replace 'SolidCompression=yes','SolidCompression=no')
-          Compress-Archive out/app/* trial/i-files.zip
-          Copy-Item 'out/app/SnapApp Snipping Tool.exe' trial/j-program.exe
-          Get-ChildItem trial | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_.FullName).Hash.ToLower())" } | Tee-Object trial/list.txt
+          & "$env:USERPROFILE\.dotnet\tools\wix.exe" build snip.wxs -o trial/SnapApp-Snipping-Tool-1.0.0.msi; "wix ended $LASTEXITCODE"
+          $p = Start-Process msiexec -ArgumentList '/i',"$PWD\trial\SnapApp-Snipping-Tool-1.0.0.msi",'/qn' -Wait -PassThru; "installed, code $($p.ExitCode): $(Test-Path "$env:LOCALAPPDATA\Programs\SnapApp Snipping Tool\SnapApp Snipping Tool.exe")"
+          Remove-Item trial/*.wixpdb -ErrorAction Ignore
       - shell: bash
         run: |
           sed -i 's/\r$//' scripts/release.sh
