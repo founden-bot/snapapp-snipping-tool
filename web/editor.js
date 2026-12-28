@@ -492,6 +492,7 @@ button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;ju
 button:hover{background:var(--soft)}
 button:focus-visible,.stage:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .stage:focus-visible{outline-offset:-3px}
+.hand .stage:focus-visible{outline:none}
 button[aria-pressed=true],button[aria-checked=true].style{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
 button:disabled{opacity:.35;cursor:default;background:none}
 button.word{padding:0 14px}
@@ -597,6 +598,9 @@ var Annotator = class {
     /** A crop made by choosing a shape, and the one it was made from: the next shape starts from there, so crops do not shrink. */
     this.shaped = null;
     this.unit = 1;
+    /** The height of the stage, and where the picture stood before a keyboard took a part of it. */
+    this.high = 0;
+    this.aside = null;
     this.past = [];
     this.future = [];
     this.settled = "";
@@ -738,6 +742,7 @@ var Annotator = class {
       this.draw();
     };
     this.up = (event) => {
+      if (event.type === "pointerup" && this.drag && !this.pinch) this.move(event);
       this.pointers.delete(event.pointerId);
       if (this.pinch) {
         if (!this.pointers.size) this.pinch = null;
@@ -956,6 +961,8 @@ var Annotator = class {
     this.stage.addEventListener("pointercancel", this.up);
     this.stage.addEventListener("dblclick", this.twice);
     this.stage.addEventListener("wheel", this.wheel, { passive: false });
+    this.root.addEventListener("pointerdown", () => this.root.classList.add("hand"), true);
+    this.root.addEventListener("keydown", () => this.root.classList.remove("hand"), true);
     this.root.addEventListener("keydown", this.keydown);
     this.root.addEventListener("keyup", (event) => {
       if (event.key === " ") this.space = false;
@@ -977,6 +984,7 @@ var Annotator = class {
     logo.append(shape);
     link.prepend(logo);
     link.href = HOME;
+    link.title = "SnapApp Annotate - remove this mark with a one-time license";
     link.target = "_blank";
     link.rel = "noopener";
     link.addEventListener("pointerdown", (event) => event.stopPropagation());
@@ -1382,8 +1390,26 @@ var Annotator = class {
     const { width } = this.root.getBoundingClientRect();
     this.root.classList.toggle("narrow", width < 340 + this.tools.length * 38);
     this.reveal();
+    const before = this.view, high = this.stage.clientHeight, lower = high < this.high;
+    this.high = high;
     if (this.fitted) this.fit();
-    else this.draw();
+    if (this.writing && lower) return this.follow(before);
+    if (!this.writing && this.aside !== null) {
+      if (!this.fitted) this.view.y = this.aside;
+      this.aside = null;
+    }
+    if (!this.fitted) this.draw();
+  }
+  /** A phone's keyboard takes half the room: the picture keeps its size, and the words being typed stay in sight. */
+  follow(before) {
+    const shape = this.current();
+    if (shape?.kind !== "text") return;
+    const { scale } = before, r = this.shown(), room = 14, top = r.y * scale, bottom = (r.y + r.h) * scale;
+    this.aside ??= before.y;
+    let y = this.high / 2 - (shape.y + textLines(shape).h / 2) * scale;
+    if (bottom - top > this.high - room * 2) y = clamp(y, this.high - room - bottom, room - top);
+    this.view = { ...before, y };
+    this.bound();
   }
   shown() {
     return this.tool === "crop" && this.image ? { x: 0, y: 0, w: this.image.width, h: this.image.height } : this.kept();
@@ -1741,6 +1767,7 @@ async function annotate(image, options = {}) {
         event.preventDefault();
         if (!editor?.changed && options.cancelButton !== false) leave();
       });
+      dialog.addEventListener("keydown", (event) => event.stopPropagation());
       dialog.setAttribute("aria-label", options.strings?.picture ?? "SnapApp Annotate");
       document.body.append(host);
       dialog.showModal();

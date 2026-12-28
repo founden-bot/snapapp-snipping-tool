@@ -15,6 +15,8 @@ VersionInfoVersion={#AppVersion}
 VersionInfoCompany=O-mega Enterprise, Inc.
 VersionInfoProductName=SnapApp Snipping Tool
 PrivilegesRequired=lowest
+; Why 64-bit: scripts/installer.ps1. The app itself runs on 64-bit Windows alone, on x64 and Arm.
+SetupArchitecture=x64
 DefaultDirName={localappdata}\Programs\SnapApp Snipping Tool
 DisableProgramGroupPage=yes
 DisableDirPage=yes

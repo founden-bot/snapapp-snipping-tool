@@ -36,11 +36,7 @@ jobs:
           Get-Content out/rules.txt
           exit $p.ExitCode
       - name: Installer
-        run: |
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Select-Object -Last 2 }
-          & $iscc /Q "/DAppVersion=$env:V" installer/snip.iss
-          if ($LASTEXITCODE) { exit 1 }
+        run: scripts/installer.ps1 installer/snip.iss $env:V
       - shell: bash
         run: |
           sed -i 's/\r$//' scripts/release.sh
@@ -64,8 +60,11 @@ jobs:
         run: |
           $setup = (Get-Item *-Setup-*.exe).FullName; $app = "$env:LOCALAPPDATA\Programs\SnapApp Snipping Tool"; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
           function Started { (Get-ItemProperty $run -ErrorAction Ignore).'SnapApp Snipping Tool' }
+          # Over the version people have now: one app and one entry in Windows' list have to be left.
+          gh release download -p '*-Setup-*.exe' -D before; Start-Process (Get-Item before/*.exe).FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru | ForEach-Object { "before: ended $($_.WaitForExit(90000)), code $($_.ExitCode)" }
           $s = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru; "setup ended by itself: $($s.WaitForExit(90000)), code $($s.ExitCode)"
           Start-Sleep 5
+          "in Windows' list: $((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction Ignore | Where-Object DisplayName -eq 'SnapApp Snipping Tool' | ForEach-Object { $_.DisplayVersion }) -join ' and ')"
           "installed: $(Test-Path "$app\SnapApp Snipping Tool.exe"), next to the clock: $(@(Get-Process 'SnapApp Snipping Tool' -ErrorAction Ignore).Count), starts with Windows: $(Started)"
           Start-Process "$app\SnapApp Snipping Tool.exe"; Start-Sleep 12
           "running: $(@(Get-Process 'SnapApp Snipping Tool' -ErrorAction Ignore).Count), window: $((Get-Process 'SnapApp Snipping Tool' -ErrorAction Ignore).MainWindowTitle)"

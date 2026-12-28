@@ -35,7 +35,7 @@ execFileSync('zsh', [path.join(root, 'scripts', 'native.sh'), core], { stdio: ['
 await cp(core, path.join(out, 'native', 'out'), { recursive: true });
 await rm(path.join(out, 'scripts', 'native.sh'));
 for (const file of ['Hand.cs', 'Hand.csproj', 'pc.mjs']) await cp(path.join(steps, 'tests', file), path.join(out, 'tests', file));
-await cp(path.join(steps, 'scripts', 'release.sh'), path.join(out, 'scripts', 'release.sh'));
+for (const file of ['release.sh', 'installer.ps1']) await cp(path.join(steps, 'scripts', file), path.join(out, 'scripts', file));
 await cp(path.join(steps, 'web', 'site.js'), path.join(web, 'site.js'));
 for (const file of ['page.css', 'licence.js']) await cp(path.join(extension, 'src', file), path.join(web, file));
 
