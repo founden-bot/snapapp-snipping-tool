@@ -2,7 +2,7 @@
 
 Snip any part of your screen, scroll down a whole page into one picture, copy the text you see, and mark it up. For Windows 10 (1809) or later and Windows 11, on x64 and Arm. About two megabytes, no account, nothing uploaded.
 
-**[Download the newest version](https://github.com/founden-bot/snapapp-snipping-tool/releases/latest)** · [About the app](https://snapapp.im/snipping-tool-windows)
+**[Download the newest version](https://github.com/founden-bot/snapapp-snipping-tool/releases/latest)** · [About the app](https://snapapp.im/snipping-tool-windows) · [Try in browser (zero upload)](https://snapapp.im/tools/screenshot-annotator) · [Pro ($9.99 once until Dec 31)](https://snapapp.im/pricing) · [Teams (from $39.50)](https://snapapp.im/teams)
 
 With [Chocolatey](https://community.chocolatey.org/packages/snapapp-snipping-tool), for one PC or many:
 
