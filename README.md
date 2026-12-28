@@ -38,3 +38,12 @@ Your pictures stay on your PC. The app asks snapapp.im for a newer version once 
 `src/` is a small .NET Framework 4.8 program, `web/` the page it shows in WebView2 (both are part of Windows), and `native/out/` holds the part that joins the pictures. Every build is used by a real mouse on Windows Server 2025 (x64) and Windows 11 (Arm): `tests/live.mjs`.
 
 SnapApp is made by O-mega Enterprise, Inc. Questions: hello@snapapp.im
+
+## Zero-Upload Legacy File Openers (Included With One SnapApp Pro License)
+
+The same [SnapApp Pro Lifetime license](https://snapapp.im/pricing#buy) also removes batch and folder limits across four 100% local browser openers (nothing uploaded, works on Windows, Mac, Linux, and iPad):
+
+- **Microsoft Access (`.mdb`, `.accdb`)**: [snapapp.im/open-mdb-file](https://snapapp.im/open-mdb-file) (export multi-sheet Excel `.xlsx`, CSV, SQL; [52-file benchmark](https://snapapp.im/blog/open-mdb-accdb-files-without-access))
+- **Microsoft Visio (`.vsd`, `.vsdx`)**: [snapapp.im/open-vsd-file](https://snapapp.im/open-vsd-file) (export searchable PDF, SVG, PowerPoint `.pptx`; [46-file benchmark](https://snapapp.im/blog/open-vsd-vsdx-files-without-visio))
+- **WordPerfect (`.wpd`) & MS Works (`.wps`)**: [snapapp.im/open-wpd-file](https://snapapp.im/open-wpd-file) (WebAssembly local reader, export PDF or Word `.docx`; [42-file benchmark](https://snapapp.im/blog/open-wpd-wps-files-without-wordperfect))
+- **Microsoft Publisher (`.pub`, retired Oct 2026)**: [snapapp.im/open-pub-file](https://snapapp.im/open-pub-file) (export PDF or PowerPoint `.pptx`; [51-file benchmark](https://snapapp.im/blog/open-pub-file-without-publisher-tested))
