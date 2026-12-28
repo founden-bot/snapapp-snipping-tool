@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>snapapp-snipping-tool</id>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packageSourceUrl>https://github.com/founden-bot/snapapp-snipping-tool/tree/main/chocolatey</packageSourceUrl>
     <owners>snapapp</owners>
     <title>SnapApp Snipping Tool</title>
@@ -32,7 +32,7 @@ Press Alt+Shift+S in any program and pick a window or a part of the screen. Copy
 - Installs for the current user and needs no administrator.
 - Everything is free, scrolling pictures up to three screens tall and the first three longer ones included. Longer ones after that need SnapApp Pro, a paid upgrade.
 ]]></description>
-    <releaseNotes>https://github.com/founden-bot/snapapp-snipping-tool/releases/tag/v1.0.0</releaseNotes>
+    <releaseNotes>https://github.com/founden-bot/snapapp-snipping-tool/releases/tag/v1.0.1</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />
